@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import AccueilPage from '@/Pages/Accueil/AccueilPage.vue'
+import { useAuth } from '@/composables/useAuth'
+import { setUnauthorizedHandler } from '@/services/api'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -45,7 +47,38 @@ const router = createRouter({
         },
       ],
     },
+    {
+      path: '/connexion',
+      name: 'login',
+      component: () => import('@/Pages/auth/LoginPage.vue'),
+      meta: { title: 'Connexion', guestOnly: true },
+    },
+    {
+      path: '/inscription',
+      name: 'register',
+      component: () => import('@/Pages/auth/RegisterPage.vue'),
+      meta: { title: 'Inscription', guestOnly: true },
+    },
   ],
+})
+
+router.beforeEach(async (to) => {
+  const { isAuthenticated, loadMe } = useAuth()
+  if (!isAuthenticated.value) await loadMe()
+
+  if (to.meta.requiresAuth && !isAuthenticated.value) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.guestOnly && isAuthenticated.value) return { name: 'accueil' }
+})
+
+// Session expirée pendant l'utilisation (401 sur un appel API) : retour à la connexion.
+setUnauthorizedHandler(() => {
+  useAuth().logout()
+  const current = router.currentRoute.value
+  if (current.meta.requiresAuth) {
+    router.push({ name: 'login', query: { redirect: current.fullPath } })
+  }
 })
 
 router.afterEach((to) => {

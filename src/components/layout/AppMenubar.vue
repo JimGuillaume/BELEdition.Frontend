@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import { LogOut } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,10 +11,15 @@ import {
   MenubarTrigger,
 } from '@/components/ui/menubar';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useAuth } from '@/composables/useAuth';
 
-function onLogout() {
-  // TODO : brancher l'authentification
-  console.log('logout');
+const router = useRouter();
+
+const { user, logout } = useAuth();
+
+async function onLogout() {
+  logout();
+  await router.push({ name: 'login' });
 }
 </script>
 

@@ -23,6 +23,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      watch: {
+        ignored: ['**/.vs/**'],
+      },
       // En dev, /api est relayé vers le backend (BELEdition.Backend) : pas besoin de CORS.
       // On cible directement HTTPS car le backend redirige HTTP -> HTTPS (UseHttpsRedirection).
       proxy: {
