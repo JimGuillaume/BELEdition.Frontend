@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
-import 'vue-sonner/style.css'
-import { Toaster } from '@/components/ui/sonner'
+import { RouterView } from 'vue-router';
+import 'vue-sonner/style.css';
+import { Toaster } from '@/components/ui/sonner';
 </script>
 
 <template>
   <RouterView />
-  <Toaster rich-colors position="top-right" />
+  <Toaster rich-colors position="bottom-right" />
 </template>
