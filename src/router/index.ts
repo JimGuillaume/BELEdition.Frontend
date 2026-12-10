@@ -45,6 +45,12 @@ const router = createRouter({
           props: true,
           meta: { title: "Paramètres de l'œuvre" },
         },
+        {
+          path: 'profil',
+          name: 'profil',
+          component: () => import('@/Pages/profil/ProfilPage.vue'),
+          meta: { title: 'Mon profil', requiresAuth: true },
+        },
       ],
     },
     {

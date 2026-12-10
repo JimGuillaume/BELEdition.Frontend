@@ -33,7 +33,9 @@ async function onLogout() {
       <MenubarMenu>
         <MenubarTrigger>Profil</MenubarTrigger>
         <MenubarContent>
-          <MenubarItem>Mon profil</MenubarItem>
+          <MenubarItem as-child>
+            <RouterLink :to="{ name: 'profil' }">Mon profil</RouterLink>
+          </MenubarItem>
           <MenubarItem>Paramètres</MenubarItem>
         </MenubarContent>
       </MenubarMenu>
