@@ -105,7 +105,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <main class="bg-muted/30 flex min-h-svh items-center justify-center p-4">
+  <main class="bg-muted/30 flex flex-1 items-center justify-center p-4">
     <Card class="w-full max-w-md">
       <CardHeader>
         <CardTitle class="text-xl">Créer un compte</CardTitle>

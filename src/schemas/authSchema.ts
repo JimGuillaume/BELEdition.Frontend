@@ -42,19 +42,21 @@ export type LoginFormValues = z.input<typeof LoginFormSchema>;
 // Corps de POST /api/auth/login
 export type LoginRequest = z.output<typeof LoginFormSchema>;
 
-// Mêmes règles que RegisterUserCommandHandler.ValiderMotDePasse et User côté backend.
+// Mêmes règles que PasswordPolicy côté backend (inscription et changement de mot de passe).
+export const motDePasse = z
+  .string()
+  .min(12, 'Le mot de passe doit contenir au moins 12 caractères.')
+  // Classes Unicode pour coller à char.IsUpper / IsLower / IsDigit (accents compris).
+  .regex(/\p{Lu}/u, 'Le mot de passe doit contenir une majuscule.')
+  .regex(/\p{Ll}/u, 'Le mot de passe doit contenir une minuscule.')
+  .regex(/\p{Nd}/u, 'Le mot de passe doit contenir un chiffre.');
+
 export const RegisterFormSchema = z
   .object({
     nom: z.string().trim().min(1, 'Le nom est obligatoire.'),
     prenom: z.string().trim().min(1, 'Le prénom est obligatoire.'),
     email,
-    motDePasse: z
-      .string()
-      .min(12, 'Le mot de passe doit contenir au moins 12 caractères.')
-      // Classes Unicode pour coller à char.IsUpper / IsLower / IsDigit (accents compris).
-      .regex(/\p{Lu}/u, 'Le mot de passe doit contenir une majuscule.')
-      .regex(/\p{Ll}/u, 'Le mot de passe doit contenir une minuscule.')
-      .regex(/\p{Nd}/u, 'Le mot de passe doit contenir un chiffre.'),
+    motDePasse,
     // Vérification côté client uniquement : non envoyée au backend.
     confirmation: z.string(),
   })
@@ -66,6 +68,33 @@ export const RegisterFormSchema = z
 export type RegisterFormValues = z.input<typeof RegisterFormSchema>;
 // Corps de POST /api/auth/register
 export type RegisterRequest = Omit<z.output<typeof RegisterFormSchema>, 'confirmation'>;
+
+// Changement de mot de passe (POST /api/auth/change-password)
+export const ChangePasswordFormSchema = z
+  .object({
+    motDePasseActuel: z.string().min(1, 'Le mot de passe actuel est obligatoire.'),
+    nouveauMotDePasse: motDePasse,
+    // Vérification côté client uniquement : non envoyée au backend.
+    confirmation: z.string(),
+  })
+  .refine((v) => v.nouveauMotDePasse === v.confirmation, {
+    error: 'Les mots de passe ne correspondent pas.',
+    path: ['confirmation'],
+  })
+  .refine((v) => v.nouveauMotDePasse !== v.motDePasseActuel, {
+    error: "Le nouveau mot de passe doit être différent de l'actuel.",
+    path: ['nouveauMotDePasse'],
+  });
+
+export type ChangePasswordFormValues = z.input<typeof ChangePasswordFormSchema>;
+// Corps de POST /api/auth/change-password
+export type ChangePasswordRequest = Omit<z.output<typeof ChangePasswordFormSchema>, 'confirmation'>;
+
+export const emptyChangePasswordForm = (): ChangePasswordFormValues => ({
+  motDePasseActuel: '',
+  nouveauMotDePasse: '',
+  confirmation: '',
+});
 
 export const emptyLoginForm = (): LoginFormValues => ({ email: '', motDePasse: '' });
 

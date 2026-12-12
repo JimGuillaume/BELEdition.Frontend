@@ -1,9 +1,15 @@
 import { computed, readonly, ref } from 'vue';
-import type { CurrentUser, LoginRequest, RegisterRequest } from '@/schemas/authSchema';
+import type {
+  ChangePasswordRequest,
+  CurrentUser,
+  LoginRequest,
+  RegisterRequest,
+} from '@/schemas/authSchema';
 import { tokenStore } from '@/lib/tokenStore';
 import { useLogin } from '@/api/auth/useLogin';
 import { useRegister } from '@/api/auth/useRegister';
 import { useGetMe } from '@/api/auth/useGetMe';
+import { useChangePassword } from '@/api/auth/useChangePassword';
 
 // Utilisateur connecté, partagé par toute l'application (routeur, barre de menu…).
 const user = ref<CurrentUser | null>(null);
@@ -40,6 +46,12 @@ export function useAuth() {
     return useRegister(request);
   }
 
+  // Le backend révoque tous les anciens JWT et renvoie un nouveau token pour cette session.
+  async function changePassword(request: ChangePasswordRequest) {
+    const token = await useChangePassword(request);
+    tokenStore.set(token);
+  }
+
   function logout() {
     tokenStore.clear();
     user.value = null;
@@ -51,6 +63,7 @@ export function useAuth() {
     loadMe,
     login,
     register,
+    changePassword,
     logout,
   };
 }

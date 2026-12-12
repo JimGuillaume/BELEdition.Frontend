@@ -65,7 +65,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <main class="bg-muted/30 flex min-h-svh items-center justify-center p-4">
+  <main class="bg-muted/30 flex flex-1 items-center justify-center p-4">
     <Card class="w-full max-w-sm">
       <CardHeader>
         <CardTitle class="text-xl">Connexion</CardTitle>
@@ -121,7 +121,7 @@ async function onSubmit() {
         </div>
 
         <!-- TODO : rediriger vers l'URL d'autorisation itsme, puis une route de retour
-             (ex. /connexion/itsme?code=…) qui appelle POST api/auth/itsme. -->
+           (ex. /connexion/itsme?code=…) qui appelle POST api/auth/itsme. -->
         <Button type="button" variant="outline" class="w-full" disabled>
           Se connecter avec itsme
         </Button>
