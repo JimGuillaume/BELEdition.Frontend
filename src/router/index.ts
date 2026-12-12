@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import GuestLayout from '@/components/layout/GuestLayout.vue'
 import AccueilPage from '@/Pages/Accueil/AccueilPage.vue'
+import GuestHomePage from '@/Pages/Accueil/GuestHomePage.vue'
 import { useAuth } from '@/composables/useAuth'
 import { setUnauthorizedHandler } from '@/services/api'
 
@@ -8,13 +10,40 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      // Chaque route enfant est affichée dans la mise en page avec barre de menu + barre latérale.
-      // Ajouter les routes hors de ce bloc pour les pages sans elles (ex. : une page de connexion).
+      // Espace invité : barre réduite (logo + connexion/inscription), sans barre latérale.
+      // « / » serait capturé par AppLayout (sans enfant '') au lieu de la page d'accueil invité.
       path: '/',
-      component: AppLayout,
+      component: GuestLayout,
       children: [
         {
           path: '',
+          name: 'bienvenue',
+          component: GuestHomePage,
+          meta: { title: 'Bienvenue', guestOnly: true },
+        },
+        {
+          path: 'connexion',
+          name: 'login',
+          component: () => import('@/Pages/auth/LoginPage.vue'),
+          meta: { title: 'Connexion', guestOnly: true },
+        },
+        {
+          path: 'inscription',
+          name: 'register',
+          component: () => import('@/Pages/auth/RegisterPage.vue'),
+          meta: { title: 'Inscription', guestOnly: true },
+        },
+      ],
+    },
+    {
+      // Espace connecté : barre de menu complète + barre latérale.
+      // requiresAuth s'applique à toutes les routes enfants (to.meta fusionne les meta des parents).
+      path: '/',
+      component: AppLayout,
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: 'accueil',
           name: 'accueil',
           component: AccueilPage,
           meta: { title: 'Accueil' },
@@ -49,21 +78,9 @@ const router = createRouter({
           path: 'profil',
           name: 'profil',
           component: () => import('@/Pages/profil/ProfilPage.vue'),
-          meta: { title: 'Mon profil', requiresAuth: true },
+          meta: { title: 'Mon profil' },
         },
       ],
-    },
-    {
-      path: '/connexion',
-      name: 'login',
-      component: () => import('@/Pages/auth/LoginPage.vue'),
-      meta: { title: 'Connexion', guestOnly: true },
-    },
-    {
-      path: '/inscription',
-      name: 'register',
-      component: () => import('@/Pages/auth/RegisterPage.vue'),
-      meta: { title: 'Inscription', guestOnly: true },
     },
   ],
 })
