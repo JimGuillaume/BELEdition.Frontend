@@ -15,6 +15,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/composables/useAuth';
+import { Permissions } from '@/lib/permissions';
 
 // guest : barre utilisée par GuestLayout (connexion / inscription), hors SidebarProvider.
 // On se base sur le layout et non sur isAuthenticated : juste après login(), l'utilisateur
@@ -24,7 +25,13 @@ defineProps<{ guest?: boolean }>();
 const route = useRoute();
 const router = useRouter();
 
-const { logout } = useAuth();
+const { logout, hasPermission } = useAuth();
+
+// Menu Administration : visible seulement pour les administrateurs.
+// Ce n'est que de l'affichage : le routeur (meta.permission) et le backend protègent les pages.
+const showAdmin = computed(
+  () => hasPermission(Permissions.UtilisateurGerer) || hasPermission(Permissions.RoleGerer),
+);
 
 const guestLink = computed(() =>
   route.name === 'login'
@@ -36,6 +43,7 @@ async function onLogout() {
   logout();
   await router.push({ name: 'login' });
 }
+
 </script>
 
 <template>
@@ -78,6 +86,21 @@ async function onLogout() {
             <MenubarItem>Tous les univers</MenubarItem>
             <MenubarSeparator />
             <MenubarItem>Nouvel univers</MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+
+        <!-- Back-office (cahier des charges 7.2) -->
+        <MenubarMenu v-if="showAdmin">
+          <MenubarTrigger>Administration</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem v-if="hasPermission(Permissions.UtilisateurGerer)" as-child>
+              <RouterLink :to="{ name: 'admin-utilisateurs' }">Utilisateurs</RouterLink>
+            </MenubarItem>
+            <MenubarSeparator />
+            <!-- Écrans pas encore créés : à remplacer par des RouterLink -->
+            <MenubarItem disabled>Rôles et permissions</MenubarItem>
+            <MenubarItem disabled>Paiements en retard</MenubarItem>
+            <MenubarItem disabled>Corbeille</MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>

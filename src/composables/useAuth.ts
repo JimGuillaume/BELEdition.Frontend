@@ -10,6 +10,8 @@ import { useLogin } from '@/api/auth/useLogin';
 import { useRegister } from '@/api/auth/useRegister';
 import { useGetMe } from '@/api/auth/useGetMe';
 import { useChangePassword } from '@/api/auth/useChangePassword';
+import type { Permission } from '@/lib/permissions';
+
 
 // Utilisateur connecté, partagé par toute l'application (routeur, barre de menu…).
 const user = ref<CurrentUser | null>(null);
@@ -57,6 +59,15 @@ export function useAuth() {
     user.value = null;
   }
 
+  function hasPermission(p: Permission): boolean {
+    return user.value?.permissions.includes(p) ?? false;
+  }
+
+  // true si au moins une des permissions (ex. afficher le menu Administration)
+  function hasAnyPermission(...ps: Permission[]): boolean {
+    return ps.some(hasPermission);
+  }
+
   return {
     user: readonly(user),
     isAuthenticated: computed(() => user.value !== null),
@@ -65,5 +76,7 @@ export function useAuth() {
     register,
     changePassword,
     logout,
+    hasPermission,
+    hasAnyPermission,
   };
 }

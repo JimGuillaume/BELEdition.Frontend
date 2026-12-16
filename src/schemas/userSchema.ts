@@ -39,3 +39,28 @@ export const userToForm = (u: User): ProfilFormValues => ({
   nom: u.nom,
   email: u.email,
 });
+
+// --- Back-office (admin) ---
+
+// UserDto complet : l'état du compte est nécessaire pour la fiche et la liste.
+export const AdminUserSchema = UserSchema.extend({
+  estActif: z.boolean(),
+  estSuspendu: z.boolean(),
+  tentativesEchouees: z.number(),
+  verrouilleJusqua: z.string().nullable(),
+  dateSuppression: z.string().nullable(),
+});
+
+export type AdminUser = z.infer<typeof AdminUserSchema>;
+
+// GET /api/users et GET /api/users/all
+export const AdminUserListSchema = z.array(AdminUserSchema);
+
+// Corps de PUT /api/users/{id} envoyé par un admin : l'état du compte est réellement appliqué.
+export type AdminUpdateUserRequest = ProfilFormData & {
+  estActif: boolean;
+  estSuspendu: boolean;
+};
+
+// GET /api/roles, GET/PUT /api/users/{id}/roles -> libellés des rôles
+export const RoleListSchema = z.array(z.string());
