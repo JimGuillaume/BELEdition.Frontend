@@ -82,6 +82,12 @@ const router = createRouter({
           meta: { title: 'Mon profil' },
         },
         {
+          path: 'parametres',
+          name: 'parametres',
+          component: () => import('@/Pages/profil/ParametresPage.vue'),
+          meta: { title: 'Paramètres' },
+        },
+        {
           path: 'admin/utilisateurs', name: 'admin-utilisateurs',
           component: () => import('@/Pages/admin/utilisateurs/AdminUserListPage.vue'),
           meta: { title: 'Utilisateurs', permission: Permissions.UtilisateurGerer }

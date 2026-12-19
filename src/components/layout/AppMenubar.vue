@@ -47,7 +47,10 @@ interface NavMenu {
 const allMenus: NavMenu[] = [
     {
       label: 'Profil',
-      items: [{ label: 'Mon profil', to: { name: 'profil' } }, { label: 'Paramètres' }],
+      items: [
+        { label: 'Mon profil', to: { name: 'profil' } },
+        { label: 'Paramètres', to: { name: 'parametres' } },
+      ],
     },
     {
       label: 'Œuvres',
