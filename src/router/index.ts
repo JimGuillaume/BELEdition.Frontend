@@ -91,6 +91,11 @@ const router = createRouter({
           component: () => import('@/Pages/admin/utilisateurs/AdminUserPage.vue'),
           props: true, meta: { title: 'Fiche utilisateur', permission: Permissions.UtilisateurGerer }
         },
+        {
+          path: 'admin/roles', name: 'admin-roles',
+          component: () => import('@/Pages/admin/roles/AdminRolesPage.vue'),
+          meta: { title: 'Rôles et permissions', permission: Permissions.RoleGerer }
+        },
       ],
     },
   ],

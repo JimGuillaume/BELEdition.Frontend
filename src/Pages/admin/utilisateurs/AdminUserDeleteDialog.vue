@@ -29,7 +29,6 @@ const canDelete = computed(
 );
 
 async function confirmDelete() {
-  if (!canDelete.value) return;
   deleting.value = true;
   try {
     await useDeleteUser(props.userId);
@@ -46,7 +45,6 @@ async function confirmDelete() {
 function onOpenChange(value: boolean) {
   if (deleting.value) return;
   open.value = value;
-  if (!value) confirmation.value = '';
 }
 </script>
 
@@ -64,23 +62,10 @@ function onOpenChange(value: boolean) {
         </AlertDialogDescription>
       </AlertDialogHeader>
 
-      <div class="grid gap-2">
-        <Label for="admin-delete-confirmation">
-          Tapez <span class="font-semibold">{{ email }}</span> pour confirmer
-        </Label>
-        <Input
-          id="admin-delete-confirmation"
-          v-model="confirmation"
-          autocomplete="off"
-          :disabled="deleting"
-          @keydown.enter.prevent="confirmDelete"
-        />
-      </div>
-
       <AlertDialogFooter>
         <AlertDialogCancel :disabled="deleting">Annuler</AlertDialogCancel>
         <!-- Button simple plutôt qu'AlertDialogAction, qui fermerait la boîte avant la fin de l'appel. -->
-        <Button variant="destructive" :disabled="deleting || !canDelete" @click="confirmDelete">
+        <Button variant="destructive" @click="confirmDelete">
           {{ deleting ? 'Suppression…' : 'Supprimer le compte' }}
         </Button>
       </AlertDialogFooter>

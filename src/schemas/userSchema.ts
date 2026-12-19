@@ -49,6 +49,8 @@ export const AdminUserSchema = UserSchema.extend({
   tentativesEchouees: z.number(),
   verrouilleJusqua: z.string().nullable(),
   dateSuppression: z.string().nullable(),
+  // Rempli par les listes (GET /api/users, /all) ; null sur GET /api/users/{id}.
+  role: z.string().nullish(),
 });
 
 export type AdminUser = z.infer<typeof AdminUserSchema>;
@@ -64,3 +66,28 @@ export type AdminUpdateUserRequest = ProfilFormData & {
 
 // GET /api/roles, GET/PUT /api/users/{id}/roles -> libellés des rôles
 export const RoleListSchema = z.array(z.string());
+
+// POST /api/users/supprimer
+export const DeleteUsersResultSchema = z.object({
+  supprimes: z.array(z.string()),
+  ignores: z.array(z.string()),
+});
+
+export type DeleteUsersResult = z.infer<typeof DeleteUsersResultSchema>;
+
+// GET /api/roles/permissions, PUT /api/roles/{id}/permissions
+export const RolePermissionsSchema = z.object({
+  id: z.number(),
+  libelle: z.string(),
+  permissions: z.array(z.string()),
+});
+export const RolePermissionsListSchema = z.array(RolePermissionsSchema);
+export type RolePermissions = z.infer<typeof RolePermissionsSchema>;
+
+// GET /api/permissions
+export const PermissionInfoSchema = z.object({
+  code: z.string(),
+  description: z.string().nullable(),
+});
+export const PermissionInfoListSchema = z.array(PermissionInfoSchema);
+export type PermissionInfo = z.infer<typeof PermissionInfoSchema>;

@@ -97,8 +97,10 @@ async function onLogout() {
               <RouterLink :to="{ name: 'admin-utilisateurs' }">Utilisateurs</RouterLink>
             </MenubarItem>
             <MenubarSeparator />
+            <MenubarItem v-if="hasPermission(Permissions.RoleGerer)" as-child>
+              <RouterLink :to="{ name: 'admin-roles' }">Rôles et permissions</RouterLink>
+            </MenubarItem>
             <!-- Écrans pas encore créés : à remplacer par des RouterLink -->
-            <MenubarItem disabled>Rôles et permissions</MenubarItem>
             <MenubarItem disabled>Paiements en retard</MenubarItem>
             <MenubarItem disabled>Corbeille</MenubarItem>
           </MenubarContent>
