@@ -5,6 +5,7 @@ import AccueilPage from '@/Pages/Accueil/AccueilPage.vue'
 import GuestHomePage from '@/Pages/Accueil/GuestHomePage.vue'
 import { useAuth } from '@/composables/useAuth'
 import { setUnauthorizedHandler } from '@/services/api'
+import { Permissions } from '@/lib/permissions'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -80,19 +81,46 @@ const router = createRouter({
           component: () => import('@/Pages/profil/ProfilPage.vue'),
           meta: { title: 'Mon profil' },
         },
+        {
+          path: 'parametres',
+          name: 'parametres',
+          component: () => import('@/Pages/profil/ParametresPage.vue'),
+          meta: { title: 'Paramètres' },
+        },
+        {
+          path: 'admin/utilisateurs', name: 'admin-utilisateurs',
+          component: () => import('@/Pages/admin/utilisateurs/AdminUserListPage.vue'),
+          meta: { title: 'Utilisateurs', permission: Permissions.UtilisateurGerer }
+        },
+        {
+          path: 'admin/utilisateurs/:id', name: 'admin-utilisateur',
+          component: () => import('@/Pages/admin/utilisateurs/AdminUserPage.vue'),
+          props: true, meta: { title: 'Fiche utilisateur', permission: Permissions.UtilisateurGerer }
+        },
+        {
+          path: 'admin/roles', name: 'admin-roles',
+          component: () => import('@/Pages/admin/roles/AdminRolesPage.vue'),
+          meta: { title: 'Rôles et permissions', permission: Permissions.RoleGerer }
+        },
       ],
     },
   ],
 })
 
 router.beforeEach(async (to) => {
-  const { isAuthenticated, loadMe } = useAuth()
+  const { isAuthenticated, loadMe, hasPermission } = useAuth()
+
   if (!isAuthenticated.value) await loadMe()
 
   if (to.meta.requiresAuth && !isAuthenticated.value) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
+
   if (to.meta.guestOnly && isAuthenticated.value) return { name: 'accueil' }
+
+  if (to.meta.permission && !hasPermission(to.meta.permission)) {
+    return { name: 'accueil' }
+  }
 })
 
 // Session expirée pendant l'utilisation (401 sur un appel API) : retour à la connexion.

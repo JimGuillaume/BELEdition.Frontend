@@ -11,6 +11,7 @@ export const TokenResponseSchema = z.object({
 export const CurrentUserSchema = z.object({
   id: z.string(),
   email: z.string(),
+  permissions: z.array(z.string()).default([]),
 });
 
 export type CurrentUser = z.infer<typeof CurrentUserSchema>;
