@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { LogOut } from '@lucide/vue';
 import AppLogo from '@/components/layout/AppLogo.vue';
 import { LogOut, Moon, Sun } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
@@ -43,7 +42,9 @@ async function onLogout() {
 </script>
 
 <template>
-  <header class="bg-background/95 supports-backdrop-filter:bg-background/80 sticky top-0 z-50 flex h-(--header-height) w-full shrink-0 items-center gap-2 border-b px-4 backdrop-blur">
+  <header
+    class="bg-background/95 supports-backdrop-filter:bg-background/80 sticky top-0 z-50 flex h-(--header-height) w-full shrink-0 items-center gap-2 border-b px-4 backdrop-blur"
+  >
     <AppLogo />
 
     <!-- AppLayout : navigation complète -->
