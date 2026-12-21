@@ -1,18 +1,49 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import GuestLayout from '@/components/layout/GuestLayout.vue'
 import AccueilPage from '@/Pages/Accueil/AccueilPage.vue'
+import GuestHomePage from '@/Pages/Accueil/GuestHomePage.vue'
+import { useAuth } from '@/composables/useAuth'
+import { setUnauthorizedHandler } from '@/services/api'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      // Chaque route enfant est affichée dans la mise en page avec barre de menu + barre latérale.
-      // Ajouter les routes hors de ce bloc pour les pages sans elles (ex. : une page de connexion).
+      // Espace invité : barre réduite (logo + connexion/inscription), sans barre latérale.
+      // « / » serait capturé par AppLayout (sans enfant '') au lieu de la page d'accueil invité.
       path: '/',
-      component: AppLayout,
+      component: GuestLayout,
       children: [
         {
           path: '',
+          name: 'bienvenue',
+          component: GuestHomePage,
+          meta: { title: 'Bienvenue', guestOnly: true },
+        },
+        {
+          path: 'connexion',
+          name: 'login',
+          component: () => import('@/Pages/auth/LoginPage.vue'),
+          meta: { title: 'Connexion', guestOnly: true },
+        },
+        {
+          path: 'inscription',
+          name: 'register',
+          component: () => import('@/Pages/auth/RegisterPage.vue'),
+          meta: { title: 'Inscription', guestOnly: true },
+        },
+      ],
+    },
+    {
+      // Espace connecté : barre de menu complète + barre latérale.
+      // requiresAuth s'applique à toutes les routes enfants (to.meta fusionne les meta des parents).
+      path: '/',
+      component: AppLayout,
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: 'accueil',
           name: 'accueil',
           component: AccueilPage,
           meta: { title: 'Accueil' },
@@ -43,9 +74,34 @@ const router = createRouter({
           props: true,
           meta: { title: "Paramètres de l'œuvre" },
         },
+        {
+          path: 'profil',
+          name: 'profil',
+          component: () => import('@/Pages/profil/ProfilPage.vue'),
+          meta: { title: 'Mon profil' },
+        },
       ],
     },
   ],
+})
+
+router.beforeEach(async (to) => {
+  const { isAuthenticated, loadMe } = useAuth()
+  if (!isAuthenticated.value) await loadMe()
+
+  if (to.meta.requiresAuth && !isAuthenticated.value) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.guestOnly && isAuthenticated.value) return { name: 'accueil' }
+})
+
+// Session expirée pendant l'utilisation (401 sur un appel API) : retour à la connexion.
+setUnauthorizedHandler(() => {
+  useAuth().logout()
+  const current = router.currentRoute.value
+  if (current.meta.requiresAuth) {
+    router.push({ name: 'login', query: { redirect: current.fullPath } })
+  }
 })
 
 router.afterEach((to) => {
