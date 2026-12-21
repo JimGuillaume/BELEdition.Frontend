@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LogOut } from '@lucide/vue';
+import { LogOut, Moon, Sun } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import {
   Menubar,
@@ -10,6 +10,9 @@ import {
   MenubarTrigger,
 } from '@/components/ui/menubar';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useTheme } from '@/composables/useTheme';
+
+const { isDark, toggleDark } = useTheme();
 
 function onLogout() {
   // TODO : brancher l'authentification
@@ -55,7 +58,19 @@ function onLogout() {
       </MenubarMenu>
     </Menubar>
 
-    <Button variant="secondary" size="sm" class="ml-auto" @click="onLogout">
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="ml-auto"
+      :aria-label="isDark ? 'Activer le mode clair' : 'Activer le mode sombre'"
+      :title="isDark ? 'Mode clair' : 'Mode sombre'"
+      @click="toggleDark()"
+    >
+      <Sun v-if="isDark" />
+      <Moon v-else />
+    </Button>
+
+    <Button variant="secondary" size="sm" @click="onLogout">
       <LogOut />
       <span>Déconnexion</span>
     </Button>
