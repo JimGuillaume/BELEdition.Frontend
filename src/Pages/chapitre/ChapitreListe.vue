@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Plus, Trash } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Chapitre } from '@/schemas/chapitreSchema';
 import { useChapitres } from '@/composables/useChapitres';
 import ChapitreDeleteDialog from '@/Pages/chapitre/ChapitreDeleteDialog.vue';
+import ChapitreListeItem from '@/Pages/chapitre/ChapitreListeItem.vue';
 
 const props = defineProps<{ oeuvreId: string }>();
 
@@ -51,38 +52,13 @@ function askDelete(chapitre: Chapitre) {
     </p>
 
     <ul v-else class="divide-y rounded-lg border">
-      <li
+      <ChapitreListeItem
         v-for="chapitre in chapitres"
         :key="chapitre.id"
-        class="hover:bg-muted/50 relative flex items-center gap-3 px-3 py-2"
-      >
-        <span class="text-muted-foreground min-w-6 text-right text-sm tabular-nums">
-          {{ chapitre.ordre }}
-        </span>
-        <div class="min-w-0 flex-1">
-          <!-- Lien « étiré » : son ::after rend toute la ligne cliquable. -->
-          <RouterLink
-            :to="{ name: 'chapitre-edition', params: { id: oeuvreId, chapitreId: chapitre.id } }"
-            class="focus-visible:after:ring-primary block truncate font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2"
-          >
-            {{ chapitre.titre }}
-          </RouterLink>
-          <p v-if="chapitre.resume" class="text-muted-foreground truncate text-sm">
-            {{ chapitre.resume }}
-          </p>
-        </div>
-        <!-- relative z-10 : reste cliquable au-dessus du lien étiré -->
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          class="hover:text-destructive relative z-10"
-          :aria-label="`Supprimer ${chapitre.titre}`"
-          title="Supprimer"
-          @click="askDelete(chapitre)"
-        >
-          <Trash />
-        </Button>
-      </li>
+        :chapitre="chapitre"
+        :oeuvre-id="oeuvreId"
+        @delete="askDelete(chapitre)"
+      />
     </ul>
 
     <ChapitreDeleteDialog

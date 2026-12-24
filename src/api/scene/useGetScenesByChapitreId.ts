@@ -9,6 +9,8 @@ export async function useGetScenesByChapitreId(chapitreId: string): Promise<Scen
     return SceneSchema.array().parse(response.data);
   } catch (error) {
     toast.error('Impossible de charger les scènes', {
+      // Même id : un seul toast quand les scènes de plusieurs chapitres échouent ensemble.
+      id: 'scenes-chargement',
       description: 'Veuillez réessayer plus tard.',
     });
     throw error;
