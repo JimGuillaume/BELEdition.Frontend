@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import AppLogo from '@/components/layout/AppLogo.vue';
 import { LogOut, Moon, Sun } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import {
-  Menubar,
-  MenubarContent,
-  MenubarItem,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarTrigger,
+    Menubar,
+    MenubarContent,
+    MenubarItem,
+    MenubarLabel,
+    MenubarMenu,
+    MenubarSeparator,
+    MenubarTrigger,
 } from '@/components/ui/menubar';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/composables/useAuth';
+import { Permissions, type Permission } from '@/lib/permissions';
 
 // guest : barre utilisée par GuestLayout (connexion / inscription), hors SidebarProvider.
 // On se base sur le layout et non sur isAuthenticated : juste après login(), l'utilisateur
@@ -24,20 +26,89 @@ defineProps<{ guest?: boolean }>();
 const route = useRoute();
 const router = useRouter();
 
+const { logout, hasPermission } = useAuth();
+
+// Une seule définition pour la barre desktop et le menu mobile.
+// to absent : entrée pas encore branchée. disabled : écran pas encore créé.
+// permission : entrée masquée sans cette permission. Ce n'est que de l'affichage :
+// le routeur (meta.permission) et le backend protègent les pages.
+interface NavItem {
+    label: string;
+    to?: RouteLocationRaw;
+    disabled?: boolean;
+    permission?: Permission;
+    separatorBefore?: boolean;
+}
+interface NavMenu {
+    label: string;
+    items: NavItem[];
+}
+
+const allMenus: NavMenu[] = [
+    {
+      label: 'Profil',
+      items: [
+        { label: 'Mon profil', to: { name: 'profil' } },
+        { label: 'Paramètres', to: { name: 'parametres' } },
+      ],
+    },
+    {
+      label: 'Œuvres',
+      items: [
+        { label: 'Toutes les œuvres', to: '/oeuvres' },
+        { label: 'Nouvelle œuvre', to: { name: 'oeuvre-nouvelle' }, separatorBefore: true },
+      ],
+    },
+    {
+      label: 'Univers',
+      items: [{ label: 'Tous les univers' }, { label: 'Nouvel univers', separatorBefore: true }],
+    },
+    // Back-office (cahier des charges 7.2)
+    {
+      label: 'Administration',
+      items: [
+        {
+          label: 'Utilisateurs',
+          to: { name: 'admin-utilisateurs' },
+          permission: Permissions.UtilisateurGerer,
+        },
+        {
+          label: 'Rôles et permissions',
+          to: { name: 'admin-roles' },
+          permission: Permissions.RoleGerer,
+          separatorBefore: true,
+        },
+        // Écrans pas encore créés : à remplacer par des liens (to)
+        { label: 'Paiements en retard', disabled: true },
+        { label: 'Corbeille', disabled: true },
+      ],
+    },
+];
+
+const menus = computed<NavMenu[]>(() =>
+    allMenus
+      .map((menu) => ({
+        ...menu,
+        items: menu.items
+          .filter((item) => !item.permission || hasPermission(item.permission))
+          .map((item, i) => ({ ...item, separatorBefore: i > 0 && item.separatorBefore })),
+      }))
+      .filter((menu) => menu.items.some((item) => !item.disabled)),
+);
 const { logout } = useAuth();
 import { useTheme } from '@/composables/useTheme';
 
 const { isDark, toggleDark } = useTheme();
 
 const guestLink = computed(() =>
-  route.name === 'login'
-    ? { to: { name: 'register' }, label: 'Créer un compte' }
-    : { to: { name: 'login' }, label: 'Se connecter' },
+    route.name === 'login'
+      ? { to: { name: 'register' }, label: 'Créer un compte' }
+      : { to: { name: 'login' }, label: 'Se connecter' },
 );
 
 async function onLogout() {
-  logout();
-  await router.push({ name: 'login' });
+    logout();
+    await router.push({ name: 'login' });
 }
 </script>
 
@@ -53,44 +124,51 @@ async function onLogout() {
       <!-- SidebarTrigger n'existe que dans AppLayout (SidebarProvider) -->
       <SidebarTrigger />
 
-      <Menubar class="border-none bg-transparent shadow-none">
-        <MenubarMenu>
-          <MenubarTrigger>Profil</MenubarTrigger>
+      <!-- Desktop (≥ md, même seuil que la sidebar) : un menu par section -->
+      <Menubar class="hidden border-none bg-transparent shadow-none md:flex">
+        <MenubarMenu v-for="menu in menus" :key="menu.label">
+          <MenubarTrigger>{{ menu.label }}</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem as-child>
-              <RouterLink :to="{ name: 'profil' }">Mon profil</RouterLink>
-            </MenubarItem>
-            <MenubarItem>Paramètres</MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-
-        <MenubarMenu>
-          <MenubarTrigger>Œuvres</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem as-child>
-              <RouterLink to="/oeuvres">Toutes les œuvres</RouterLink>
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem as-child>
-              <RouterLink :to="{ name: 'oeuvre-nouvelle' }">Nouvelle œuvre</RouterLink>
-            </MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-
-        <MenubarMenu>
-          <MenubarTrigger>Univers</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem>Tous les univers</MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem>Nouvel univers</MenubarItem>
+            <template v-for="item in menu.items" :key="item.label">
+              <MenubarSeparator v-if="item.separatorBefore" />
+              <MenubarItem v-if="item.to" as-child>
+                <RouterLink :to="item.to">{{ item.label }}</RouterLink>
+              </MenubarItem>
+              <MenubarItem v-else :disabled="item.disabled">{{ item.label }}</MenubarItem>
+            </template>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
 
-      <Button variant="secondary" size="sm" class="ml-auto" @click="onLogout">
-        <LogOut />
-        <span>Déconnexion</span>
-      </Button>
+      <div class="ml-auto flex items-center gap-2">
+        <!-- Mobile (< md) : toutes les sections regroupées dans un seul menu -->
+        <Menubar class="border-none bg-transparent shadow-none md:hidden">
+          <MenubarMenu>
+            <MenubarTrigger class="gap-1.5" aria-label="Menu de navigation">
+              <Menu class="size-4" />
+              <span>Menu</span>
+            </MenubarTrigger>
+            <MenubarContent align="end" class="max-h-[calc(100svh-var(--header-height)-1rem)] overflow-y-auto">
+              <template v-for="(menu, i) in menus" :key="menu.label">
+                <MenubarSeparator v-if="i > 0" />
+                <MenubarLabel>{{ menu.label }}</MenubarLabel>
+                <template v-for="item in menu.items" :key="item.label">
+                  <MenubarItem v-if="item.to" as-child>
+                    <RouterLink :to="item.to">{{ item.label }}</RouterLink>
+                  </MenubarItem>
+                  <MenubarItem v-else :disabled="item.disabled">{{ item.label }}</MenubarItem>
+                </template>
+              </template>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+
+        <!-- Texte masqué sur mobile : icône seule -->
+        <Button variant="secondary" size="sm" aria-label="Déconnexion" @click="onLogout">
+          <LogOut />
+          <span class="hidden sm:inline">Déconnexion</span>
+        </Button>
+      </div>
     </template>
 
     <!-- GuestLayout : un seul lien, vers l'autre page d'authentification
