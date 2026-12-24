@@ -35,6 +35,13 @@ export const ChapitreFormSchema = z.object({
     .max(255, 'Le titre ne doit pas dépasser 255 caractères.'),
   resume: optionalText,
   contenu: optionalText,
+  // Saisi comme du texte, envoyé comme un entier (int 32 bits côté backend).
+  ordre: z
+    .string()
+    .trim()
+    .regex(/^\d+$/, 'La position doit être un nombre entier positif ou nul.')
+    .transform(Number)
+    .refine((v) => v <= 2147483647, { error: 'La position est trop grande.' }),
 });
 
 // Valeurs du formulaire (toutes des chaînes) / données validées (chaînes vides -> null).
@@ -43,8 +50,9 @@ export type ChapitreFormData = z.output<typeof ChapitreFormSchema>;
 
 // Corps de PUT /api/chapitre/{id}
 export type ChapitreUpdateRequest = ChapitreFormData & {
+  // Toujours à renvoyer : null (ou absent) détache le chapitre de son œuvre.
+  idOeuvre: string | null;
   idStatut: string;
-  ordre: number;
 };
 
 // Corps de POST /api/chapitre
@@ -52,17 +60,18 @@ export type ChapitreCreateRequest = ChapitreFormData & {
   idOeuvre: string | null;
   idAuteur: string;
   idStatut: string;
-  ordre: number;
 };
 
-export const emptyChapitreForm = (): ChapitreFormValues => ({
+export const emptyChapitreForm = (ordre: number): ChapitreFormValues => ({
   titre: '',
   resume: '',
   contenu: '',
+  ordre: String(ordre),
 });
 
 export const chapitreToForm = (c: Chapitre): ChapitreFormValues => ({
   titre: c.titre,
   resume: c.resume ?? '',
   contenu: c.contenu ?? '',
+  ordre: String(c.ordre),
 });

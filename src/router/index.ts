@@ -75,6 +75,20 @@ const router = createRouter({
           meta: { title: "Paramètres de l'œuvre" },
         },
         {
+          path: 'oeuvres/:id/chapitres/nouveau',
+          name: 'chapitre-nouveau',
+          component: () => import('@/Pages/chapitre/ChapitreCreatePage.vue'),
+          props: true,
+          meta: { title: 'Nouveau chapitre' },
+        },
+        {
+          path: 'oeuvres/:id/chapitres/:chapitreId',
+          name: 'chapitre-edition',
+          component: () => import('@/Pages/chapitre/ChapitreEditPage.vue'),
+          props: true,
+          meta: { title: 'Chapitre' },
+        },
+        {
           path: 'profil',
           name: 'profil',
           component: () => import('@/Pages/profil/ProfilPage.vue'),
