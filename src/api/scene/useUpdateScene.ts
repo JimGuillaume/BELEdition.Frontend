@@ -8,7 +8,9 @@ export async function useUpdateScene(id: string, request: SceneUpdateRequest): P
     return SceneSchema.parse(response.data);
   } catch (error) {
     toast.error("Impossible d'enregistrer la scène", {
-      description: 'Vérifiez les champs puis réessayez.',
+      // Même id : les échecs répétés de l'enregistrement automatique ne s'empilent pas.
+      id: 'scene-enregistrement',
+      description: 'Veuillez réessayer plus tard.',
     });
     throw error;
   }

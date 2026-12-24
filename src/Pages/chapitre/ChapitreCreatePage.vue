@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { emptyChapitreForm, type ChapitreFormData } from '@/schemas/chapitreSchema';
 import { useCreateChapitre } from '@/api/chapitre/useCreateChapitre';
 import { useGetChapitresByOeuvreId } from '@/api/chapitre/useGetChapitresByOeuvreId';
+import { useChapitres } from '@/composables/useChapitres';
 import { PLACEHOLDER_AUTEUR_ID, PLACEHOLDER_STATUS_ID } from '@/lib/placeholderRefs';
 import ChapitreForm from '@/Pages/chapitre/ChapitreForm.vue';
 
@@ -14,6 +15,7 @@ import ChapitreForm from '@/Pages/chapitre/ChapitreForm.vue';
 const props = defineProps<{ id: string }>();
 
 const router = useRouter();
+const { upsertChapitre } = useChapitres(() => props.id);
 const oeuvreRoute = computed(() => ({ name: 'oeuvre-detail', params: { id: props.id } }));
 
 const prochainOrdre = ref(1);
@@ -37,6 +39,7 @@ async function create(data: ChapitreFormData) {
     idAuteur: PLACEHOLDER_AUTEUR_ID,
     idStatut: PLACEHOLDER_STATUS_ID,
   });
+  upsertChapitre(created);
   toast.success(`« ${created.titre} » a été créé`);
   await router.push(oeuvreRoute.value);
 }

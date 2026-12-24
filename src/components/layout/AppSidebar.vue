@@ -24,27 +24,15 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar'
 
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import AppSidebarOeuvre from '@/components/layout/AppSidebarOeuvre.vue'
 import { useOeuvres } from '@/composables/useOeuvres'
 
-// Arbre du haut : chaque œuvre se déplie pour afficher ses éléments.
+// Arbre du haut : chaque œuvre se déplie pour afficher ses chapitres.
 // Liste partagée avec la page d'aperçu : suppressions et modifications s'y reflètent.
-// TODO : remplacer les enfants fictifs par les vrais éléments de l'œuvre.
-const { oeuvres: oeuvreList, fetchOeuvres } = useOeuvres()
+const { oeuvres, fetchOeuvres } = useOeuvres()
 
 onMounted(fetchOeuvres)
-
-const oeuvres = computed<TreeNode[]>(() =>
-  oeuvreList.value.map((o) => ({
-    id: o.id,
-    label: o.titre,
-    children: [
-      { id: `${o.id}-1`, label: 'Élément 1' },
-      { id: `${o.id}-2`, label: 'Élément 2' },
-      { id: `${o.id}-3`, label: 'Élément 3' },
-    ],
-  })),
-)
 
 // Second arbre : même structure, contenu à définir.
 const secondary = ref<TreeNode[]>([
@@ -78,18 +66,22 @@ function select(node: TreeNode) {
 <template>
   <Sidebar class="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
     <SidebarContent>
-      <SidebarGroup
-        v-for="(tree, index) in [
-          { label: 'Œuvres', nodes: oeuvres },
-          { label: '', nodes: secondary },
-        ]"
-        :key="index"
-      >
-        <SidebarSeparator v-if="index > 0" class="mb-2" />
-        <SidebarGroupLabel v-if="tree.label">{{ tree.label }}</SidebarGroupLabel>
+      <SidebarGroup>
+        <SidebarGroupLabel>Œuvres</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
-            <SidebarMenuItem v-for="node in tree.nodes" :key="node.id">
+            <SidebarMenuItem v-for="oeuvre in oeuvres" :key="oeuvre.id">
+              <AppSidebarOeuvre :oeuvre="oeuvre" :active-class="activeClass" />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarGroup>
+        <SidebarSeparator class="mb-2" />
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem v-for="node in secondary" :key="node.id">
               <Collapsible v-if="node.children?.length" v-slot="{ open }">
                 <CollapsibleTrigger as-child>
                   <SidebarMenuButton :tooltip="node.label">

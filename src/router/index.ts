@@ -89,6 +89,13 @@ const router = createRouter({
           meta: { title: 'Chapitre' },
         },
         {
+          path: 'oeuvres/:id/chapitres/:chapitreId/ecriture/:sceneId?',
+          name: 'ecriture',
+          component: () => import('@/Pages/ecriture/EcriturePage.vue'),
+          props: true,
+          meta: { title: 'Écriture' },
+        },
+        {
           path: 'profil',
           name: 'profil',
           component: () => import('@/Pages/profil/ProfilPage.vue'),

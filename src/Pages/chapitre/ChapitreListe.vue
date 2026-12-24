@@ -5,22 +5,15 @@ import { Plus, Trash } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Chapitre } from '@/schemas/chapitreSchema';
-import { useGetChapitresByOeuvreId } from '@/api/chapitre/useGetChapitresByOeuvreId';
+import { useChapitres } from '@/composables/useChapitres';
 import ChapitreDeleteDialog from '@/Pages/chapitre/ChapitreDeleteDialog.vue';
 
 const props = defineProps<{ oeuvreId: string }>();
 
-const chapitres = ref<Chapitre[]>([]);
-const status = ref<'loading' | 'ready' | 'error'>('loading');
+// Liste partagée avec la sidebar.
+const { chapitres, status, fetchChapitres, removeChapitre } = useChapitres(() => props.oeuvreId);
 
-onMounted(async () => {
-  try {
-    chapitres.value = await useGetChapitresByOeuvreId(props.oeuvreId);
-    status.value = 'ready';
-  } catch {
-    status.value = 'error';
-  }
-});
+onMounted(fetchChapitres);
 
 // Une seule boîte de dialogue pour toute la liste ; le chapitre n'est pas remis à null à la
 // fermeture pour que le titre reste affiché pendant l'animation de sortie.
@@ -30,10 +23,6 @@ const chapitreToDelete = ref<Chapitre | null>(null);
 function askDelete(chapitre: Chapitre) {
   chapitreToDelete.value = chapitre;
   deleteDialogOpen.value = true;
-}
-
-function onDeleted(id: string) {
-  chapitres.value = chapitres.value.filter((c) => c.id !== id);
 }
 </script>
 
@@ -99,7 +88,7 @@ function onDeleted(id: string) {
     <ChapitreDeleteDialog
       v-model:open="deleteDialogOpen"
       :chapitre="chapitreToDelete"
-      @deleted="onDeleted"
+      @deleted="removeChapitre"
     />
   </section>
 </template>
