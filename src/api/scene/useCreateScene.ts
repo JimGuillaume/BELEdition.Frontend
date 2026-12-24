@@ -8,7 +8,9 @@ export async function useCreateScene(request: SceneCreateRequest): Promise<Scene
     return SceneSchema.parse(response.data);
   } catch (error) {
     toast.error('Impossible de créer la scène', {
-      description: 'Vérifiez les champs puis réessayez.',
+      // Même id que la modification : les échecs de l'enregistrement automatique ne s'empilent pas.
+      id: 'scene-enregistrement',
+      description: 'Veuillez réessayer plus tard.',
     });
     throw error;
   }

@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import GuestLayout from '@/components/layout/GuestLayout.vue'
-import AccueilPage from '@/Pages/Accueil/AccueilPage.vue'
 import GuestHomePage from '@/Pages/Accueil/GuestHomePage.vue'
 import { useAuth } from '@/composables/useAuth'
 import { setUnauthorizedHandler } from '@/services/api'
@@ -43,9 +42,10 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         {
-          path: 'accueil',
+          path: 'accueil/:sceneId?',
           name: 'accueil',
-          component: AccueilPage,
+          component: () => import('@/Pages/Accueil/AccueilPage.vue'),
+          props: true,
           meta: { title: 'Accueil' },
         },
         {

@@ -6,8 +6,13 @@ import type { Scene } from '@/schemas/sceneSchema';
 import { formatMots } from '@/lib/mots';
 import { TITRE_PAR_DEFAUT } from '@/composables/useEcriture';
 
-// Liste des scènes du chapitre ; les actions n'apparaissent que sur la scène ouverte.
-const props = defineProps<{ scenes: Scene[]; activeId?: string; creating: boolean }>();
+// Liste des scènes du chapitre, ou des scènes libres (sans ordre entre elles) ; les actions n'apparaissent que sur la scène ouverte.
+const props = defineProps<{
+  scenes: Scene[];
+  activeId?: string;
+  creating: boolean;
+  libre: boolean;
+}>();
 const emit = defineEmits<{
   select: [id: string];
   create: [];
@@ -19,8 +24,11 @@ const total = computed(() => props.scenes.reduce((sum, s) => sum + s.nbMots, 0))
 </script>
 
 <template>
-  <nav aria-label="Scènes du chapitre" class="grid gap-3">
-    <ol class="grid gap-1">
+  <nav :aria-label="libre ? 'Scènes libres' : 'Scènes du chapitre'" class="grid gap-3">
+    <p v-if="!scenes.length" class="text-muted-foreground px-3 text-sm">
+      Vos scènes apparaîtront ici dès les premiers mots.
+    </p>
+    <ol v-else class="grid gap-1">
       <li
         v-for="(scene, index) in scenes"
         :key="scene.id"
@@ -33,7 +41,9 @@ const total = computed(() => props.scenes.reduce((sum, s) => sum + s.nbMots, 0))
           :aria-current="scene.id === activeId ? 'true' : undefined"
           @click="emit('select', scene.id)"
         >
-          <span class="text-muted-foreground text-sm tabular-nums">{{ index + 1 }}</span>
+          <span v-if="!libre" class="text-muted-foreground text-sm tabular-nums">{{
+            index + 1
+          }}</span>
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-medium">
               {{ scene.titre.trim() || TITRE_PAR_DEFAUT }}
@@ -43,6 +53,7 @@ const total = computed(() => props.scenes.reduce((sum, s) => sum + s.nbMots, 0))
         </button>
         <div v-if="scene.id === activeId" class="flex gap-1 px-2 pb-2">
           <Button
+            v-if="!libre"
             variant="ghost"
             size="icon-sm"
             aria-label="Monter la scène"
@@ -53,6 +64,7 @@ const total = computed(() => props.scenes.reduce((sum, s) => sum + s.nbMots, 0))
             <ArrowUp />
           </Button>
           <Button
+            v-if="!libre"
             variant="ghost"
             size="icon-sm"
             aria-label="Descendre la scène"
@@ -80,6 +92,8 @@ const total = computed(() => props.scenes.reduce((sum, s) => sum + s.nbMots, 0))
       <Plus data-icon="inline-start" />
       Nouvelle scène
     </Button>
-    <p class="text-muted-foreground px-3 text-xs">Chapitre : {{ formatMots(total) }}</p>
+    <p class="text-muted-foreground px-3 text-xs">
+      {{ libre ? 'Total' : 'Chapitre' }} : {{ formatMots(total) }}
+    </p>
   </nav>
 </template>

@@ -3,7 +3,8 @@ import { z } from 'zod';
 // Réponse du backend (SceneDto).
 export const SceneSchema = z.object({
   id: z.ulid(),
-  idChapitre: z.ulid(),
+  // Null = scène libre, pas encore rattachée à un chapitre.
+  idChapitre: z.ulid().nullable(),
   // Entier de 1 à 255 côté backend (byte), contrairement au statut d'un chapitre.
   idStatut: z.number().int(),
   titre: z.string(),
@@ -52,13 +53,14 @@ export type SceneFormData = z.output<typeof SceneFormSchema>;
 
 // Corps de POST /api/scene
 export type SceneCreateRequest = SceneFormData & {
-  idChapitre: string;
+  idChapitre: string | null;
   idStatut: number;
 };
 
-// Corps de PUT /api/scene/{id} — changer idChapitre déplace la scène vers un autre chapitre.
+// Corps de PUT /api/scene/{id} — changer idChapitre déplace la scène vers un autre chapitre,
+// null la détache.
 export type SceneUpdateRequest = SceneFormData & {
-  idChapitre: string;
+  idChapitre: string | null;
   idStatut: number;
 };
 

@@ -1,9 +1,10 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import EspaceEcriture from '@/Pages/ecriture/EspaceEcriture.vue';
+
+// Accueil connecté : une page blanche, sans lien avec un chapitre ou une œuvre.
+defineProps<{ sceneId?: string }>();
+</script>
 
 <template>
-  <main>
-    <h1>Bel Edition</h1>
-  </main>
+  <EspaceEcriture :scene-id="sceneId" />
 </template>
-
-<style scoped></style>

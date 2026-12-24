@@ -7,7 +7,9 @@ export interface TreeNode {
 </script>
 
 <script setup lang="ts">
-import { ChevronRight, File, Folder } from '@lucide/vue'
+import { RouterLink } from 'vue-router'
+import { ChevronRight, File, Folder, PenLine } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   Sidebar,
@@ -22,6 +24,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarSeparator,
+  useSidebar,
 } from '@/components/ui/sidebar'
 
 import { onMounted, ref } from 'vue'
@@ -31,6 +34,7 @@ import { useOeuvres } from '@/composables/useOeuvres'
 // Arbre du haut : chaque œuvre se déplie pour afficher ses chapitres.
 // Liste partagée avec la page d'aperçu : suppressions et modifications s'y reflètent.
 const { oeuvres, fetchOeuvres } = useOeuvres()
+const { setOpenMobile } = useSidebar()
 
 onMounted(fetchOeuvres)
 
@@ -66,6 +70,16 @@ function select(node: TreeNode) {
 <template>
   <Sidebar class="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
     <SidebarContent>
+      <!-- Page blanche : la scène pourra être rattachée à un chapitre plus tard. -->
+      <SidebarGroup class="pb-0">
+        <Button as-child>
+          <RouterLink :to="{ name: 'accueil' }" @click="setOpenMobile(false)">
+            <PenLine data-icon="inline-start" />
+            Écrire une scène
+          </RouterLink>
+        </Button>
+      </SidebarGroup>
+
       <SidebarGroup>
         <SidebarGroupLabel>Œuvres</SidebarGroupLabel>
         <SidebarGroupContent>

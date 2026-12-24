@@ -128,7 +128,14 @@ const groupes = computed(() => {
   ];
 });
 
-defineExpose({ focus: () => editor.value?.commands.focus('end') });
+function focus() {
+  editor.value?.commands.focus('end');
+  // Tiptap attend l'image suivante pour prendre le focus : les premières lettres tapées
+  // très vite iraient sinon dans le champ précédent.
+  editor.value?.view.focus();
+}
+
+defineExpose({ focus });
 </script>
 
 <template>
