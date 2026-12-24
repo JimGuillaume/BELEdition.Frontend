@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import AppLogo from '@/components/layout/AppLogo.vue';
-import { LogOut, Moon, Sun } from '@lucide/vue';
+import { LogOut, Menu, Moon, Sun } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import {
     Menubar,
@@ -16,6 +16,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/composables/useAuth';
+import { useTheme } from '@/composables/useTheme';
 import { Permissions, type Permission } from '@/lib/permissions';
 
 // guest : barre utilisée par GuestLayout (connexion / inscription), hors SidebarProvider.
@@ -95,8 +96,6 @@ const menus = computed<NavMenu[]>(() =>
       }))
       .filter((menu) => menu.items.some((item) => !item.disabled)),
 );
-const { logout } = useAuth();
-import { useTheme } from '@/composables/useTheme';
 
 const { isDark, toggleDark } = useTheme();
 
@@ -181,18 +180,12 @@ async function onLogout() {
     <Button
       variant="ghost"
       size="icon-sm"
-      class="ml-auto"
       :aria-label="isDark ? 'Activer le mode clair' : 'Activer le mode sombre'"
       :title="isDark ? 'Mode clair' : 'Mode sombre'"
       @click="toggleDark()"
     >
       <Sun v-if="isDark" />
       <Moon v-else />
-    </Button>
-
-    <Button variant="secondary" size="sm" @click="onLogout">
-      <LogOut />
-      <span>Déconnexion</span>
     </Button>
   </header>
 </template>
