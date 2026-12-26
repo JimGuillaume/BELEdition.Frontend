@@ -8,6 +8,7 @@ import type {
 import { tokenStore } from '@/lib/tokenStore';
 import { useLogin } from '@/api/auth/useLogin';
 import { useRegister } from '@/api/auth/useRegister';
+import { useEchangeCode } from '@/api/auth/useEchangeCode';
 import { useGetMe } from '@/api/auth/useGetMe';
 import { useChangePassword } from '@/api/auth/useChangePassword';
 import type { Permission } from '@/lib/permissions';
@@ -68,6 +69,12 @@ export function useAuth() {
     return ps.some(hasPermission);
   }
 
+  async function loginWithCode(code: string) {
+    const token = await useEchangeCode(code);
+    tokenStore.set(token);
+    await loadMe();
+  }
+
   return {
     user: readonly(user),
     isAuthenticated: computed(() => user.value !== null),
@@ -78,5 +85,6 @@ export function useAuth() {
     logout,
     hasPermission,
     hasAnyPermission,
+    loginWithCode,
   };
 }

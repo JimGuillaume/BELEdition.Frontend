@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { StatutCodeSchema } from '@/lib/statuts';
 
 export const OeuvreSchema = z.object({
   id: z.ulid(),
@@ -8,6 +9,8 @@ export const OeuvreSchema = z.object({
   couvertureQuatrieme: z.url().nullable(),
   dateCreation: z.iso.datetime({ local: true }),
   dateModification: z.iso.datetime({ local: true }).nullable(),
+  // Code du statut (C/W/R/F). TODO : OeuvreDto ne l'expose pas encore (table Statut absente côté backend) ; en attendant l'affichage retombe sur STATUT_PAR_DEFAUT.
+  statut: StatutCodeSchema.optional().catch(undefined),
 });
 
 export type Oeuvre = z.infer<typeof OeuvreSchema>;

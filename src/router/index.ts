@@ -34,6 +34,12 @@ const router = createRouter({
           component: () => import('@/Pages/auth/RegisterPage.vue'),
           meta: { title: 'Inscription', guestOnly: true },
         },
+        {
+          path: 'connexion/eid',
+          name: 'connexion-eid',
+          component: () => import('@/Pages/auth/EidCallbackPage.vue'),
+          meta: { title: 'Connexion e-ID' },
+        },
       ],
     },
     {

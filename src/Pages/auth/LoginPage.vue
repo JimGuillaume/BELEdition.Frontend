@@ -24,6 +24,7 @@ import PasswordInput from '@/Pages/auth/PasswordInput.vue';
 const router = useRouter();
 const route = useRoute();
 const { login } = useAuth();
+const eidUrl = import.meta.env.VITE_EID_LOGIN_URL;
 
 type Field = keyof LoginFormValues;
 
@@ -122,8 +123,8 @@ async function onSubmit() {
 
         <!-- TODO : rediriger vers l'URL d'autorisation itsme, puis une route de retour
            (ex. /connexion/itsme?code=…) qui appelle POST api/auth/itsme. -->
-        <Button type="button" variant="outline" class="w-full" disabled>
-          Se connecter avec itsme
+        <Button as="a" :href="eidUrl" variant="outline" class="w-full">
+          Se connecter avec e-ID
         </Button>
       </CardContent>
 

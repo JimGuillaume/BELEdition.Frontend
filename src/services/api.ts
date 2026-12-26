@@ -16,7 +16,7 @@ api.interceptors.request.use((config) => {
 });
 
 // Ces routes renvoient 401 pour de mauvais identifiants : ce n'est pas une session expirée.
-const PUBLIC_AUTH_URLS = ['api/auth/login', 'api/auth/register', 'api/auth/itsme'];
+const PUBLIC_AUTH_URLS = ['api/auth/login', 'api/auth/register', 'api/auth/itsme', 'api/auth/echange'];
 
 let onUnauthorized: (() => void) | null = null;
 
