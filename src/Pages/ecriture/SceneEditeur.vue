@@ -42,6 +42,9 @@ const editor = useEditor({
     }),
   ],
   editorProps: {
+    // La ligne en cours ne passe pas sous la barre d'outils ni sous le pied de page collants.
+    scrollThreshold: { top: 120, right: 0, bottom: 80, left: 0 },
+    scrollMargin: { top: 120, right: 0, bottom: 80, left: 0 },
     attributes: {
       class: 'min-h-[55vh] pb-24 outline-none',
       role: 'textbox',
@@ -140,83 +143,102 @@ defineExpose({ focus });
 
 <template>
   <div>
-    <div
-      role="group"
-      aria-label="Mise en forme"
-      class="bg-background/95 sticky top-(--header-height) z-10 mb-6 flex flex-wrap items-center gap-1 border-b py-2 backdrop-blur"
-    >
+    <div role="group"
+         aria-label="Mise en forme"
+         class="bg-card/95 sticky top-(--header-height) z-10 mb-8 flex flex-wrap items-center gap-0.5 border-b py-2 backdrop-blur sm:gap-1">
       <template v-for="(groupe, index) in groupes" :key="index">
-        <Separator v-if="index > 0" orientation="vertical" class="mx-1 h-5! self-center!" />
+        <Separator v-if="index > 0"
+                   orientation="vertical"
+                   class="mx-1 hidden h-5! self-center! sm:block" />
         <!-- mousedown.prevent : le curseur reste dans le texte. -->
-        <Button
-          v-for="action in groupe"
-          :key="action.label"
-          :variant="'active' in action && action.active ? 'secondary' : 'ghost'"
-          size="icon-sm"
-          :aria-label="action.label"
-          :title="action.label"
-          :aria-pressed="'active' in action ? action.active : undefined"
-          :disabled="'disabled' in action && action.disabled"
-          @mousedown.prevent
-          @click="action.run"
-        >
+        <Button v-for="action in groupe"
+                :key="action.label"
+                :variant="'active' in action && action.active ? 'secondary' : 'ghost'"
+                size="icon-sm"
+                :aria-label="action.label"
+                :title="action.label"
+                :aria-pressed="'active' in action ? action.active : undefined"
+                :disabled="'disabled' in action && action.disabled"
+                @mousedown.prevent
+                @click="action.run">
           <component :is="action.icon" />
         </Button>
       </template>
       <div class="ml-auto flex items-center gap-1"><slot name="actions" /></div>
     </div>
 
-    <EditorContent :editor="editor" class="texte" />
+    <EditorContent :editor="editor" class="texte font-livre" />
   </div>
 </template>
 
 <style scoped>
-.texte {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.125rem;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-.texte :deep(p) {
-  margin-bottom: 1em;
-}
-.texte :deep(:is(h1, h2, h3)) {
-  margin: 1.5em 0 0.5em;
-  font-size: 1.35rem;
-  font-weight: 600;
-}
-.texte :deep(blockquote) {
-  margin-bottom: 1em;
-  border-left: 3px solid var(--border);
-  padding-left: 1em;
-  color: var(--muted-foreground);
-}
-.texte :deep(:is(ul, ol)) {
-  margin-bottom: 1em;
-  padding-left: 1.5em;
-}
-.texte :deep(ul) {
-  list-style: disc;
-}
-.texte :deep(ol) {
-  list-style: decimal;
-}
-.texte :deep(li p) {
-  margin-bottom: 0.25em;
-}
-.texte :deep(a) {
-  text-decoration: underline;
-}
-.texte :deep(hr) {
-  margin: 2em auto;
-  width: 30%;
-  border-color: var(--muted-foreground);
-}
-.texte :deep(p.is-editor-empty:first-child::before) {
-  float: left;
-  height: 0;
-  color: var(--muted-foreground);
-  content: attr(data-placeholder);
-  pointer-events: none;
-}
+  .texte {
+    font-size: 1.125rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+    /* Mise en page de roman : alinéa plutôt qu'une ligne vide, sauf au début et après une coupure. */
+    .texte :deep(p + p) {
+      text-indent: 1.5em;
+    }
+
+    .texte :deep(:is(h1, h2, h3)) {
+      margin: 1.5em 0 0.5em;
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
+    .texte :deep(blockquote) {
+      margin: 1em 0;
+      border-left: 2px solid var(--primary);
+      padding-left: 1em;
+      font-style: italic;
+    }
+
+    .texte :deep(:is(ul, ol)) {
+      margin: 1em 0;
+      padding-left: 1.5em;
+    }
+
+    .texte :deep(ul) {
+      list-style: disc;
+    }
+
+    .texte :deep(ol) {
+      list-style: decimal;
+    }
+
+    .texte :deep(li p) {
+      margin-bottom: 0.25em;
+    }
+
+    .texte :deep(a) {
+      text-decoration: underline;
+    }
+
+    .texte :deep(hr) {
+      margin: 1.5em 0;
+      border: 0;
+      height: auto;
+      overflow: visible;
+      text-align: center;
+      color: var(--muted-foreground);
+    }
+
+    .texte :deep(hr::before) {
+      content: '*\2003*\2003*';
+    }
+
+    .texte :deep(hr.ProseMirror-selectednode) {
+      border-radius: var(--radius);
+      background: var(--muted);
+    }
+
+    .texte :deep(p.is-editor-empty:first-child::before) {
+      float: left;
+      height: 0;
+      color: var(--muted-foreground);
+      content: attr(data-placeholder);
+      pointer-events: none;
+    }
 </style>

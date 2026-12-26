@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import LivreCouverture from '@/components/LivreCouverture.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,6 +29,8 @@ const props = withDefaults(
     initial: OeuvreFormValues;
     title: string;
     description?: string;
+    // Id de l'œuvre, pour l'aperçu de sa couverture ; absent à la création.
+    couvertureCle?: string;
     submitLabel: string;
     submittingLabel: string;
     cancelTo: RouteLocationRaw;
@@ -101,14 +104,12 @@ async function onSubmit() {
       <CardContent class="grid gap-6">
         <div class="grid gap-2">
           <Label for="titre">Titre</Label>
-          <Input
-            id="titre"
-            v-model="form.titre"
-            maxlength="300"
-            required
-            :aria-invalid="!!errors.titre"
-            aria-describedby="titre-error"
-          />
+          <Input id="titre"
+                 v-model="form.titre"
+                 maxlength="300"
+                 required
+                 :aria-invalid="!!errors.titre"
+                 aria-describedby="titre-error" />
           <p v-if="errors.titre" id="titre-error" class="text-destructive text-sm">
             {{ errors.titre }}
           </p>
@@ -116,41 +117,36 @@ async function onSubmit() {
 
         <div class="grid gap-2">
           <Label for="resume">Résumé</Label>
-          <Textarea
-            id="resume"
-            v-model="form.resume"
-            class="min-h-32"
-            :aria-invalid="!!errors.resume"
-          />
+          <Textarea id="resume"
+                    v-model="form.resume"
+                    class="min-h-32"
+                    :aria-invalid="!!errors.resume" />
           <p v-if="errors.resume" class="text-destructive text-sm">{{ errors.resume }}</p>
         </div>
 
         <div class="grid gap-6 sm:grid-cols-2">
           <div v-for="cover in covers" :key="cover.field" class="grid content-start gap-2">
             <Label :for="cover.field">{{ cover.label }}</Label>
-            <Input
-              :id="cover.field"
-              v-model="form[cover.field]"
-              type="url"
-              inputmode="url"
-              placeholder="https://…"
-              maxlength="500"
-              :aria-invalid="!!errors[cover.field]"
-            />
+            <Input :id="cover.field"
+                   v-model="form[cover.field]"
+                   type="url"
+                   inputmode="url"
+                   placeholder="https://…"
+                   maxlength="500"
+                   :aria-invalid="!!errors[cover.field]" />
             <p v-if="errors[cover.field]" class="text-destructive text-sm">
               {{ errors[cover.field] }}
             </p>
-            <img
-              v-if="form[cover.field]"
-              :src="form[cover.field]"
-              :alt="`Aperçu : ${cover.label}`"
-              class="bg-muted aspect-3/4 w-40 rounded-lg object-cover"
-            />
-            <div
-              v-else
-              class="bg-muted text-muted-foreground flex aspect-3/4 w-40 items-center justify-center rounded-lg text-xs"
-            >
-              Pas de couverture
+            <!-- Sans image, la première montre la reliure générée à partir du titre. -->
+            <LivreCouverture v-if="form[cover.field] || cover.field === 'couverturePremiere'"
+                             :titre="form.titre.trim() || 'Sans titre'"
+                             :cle="couvertureCle"
+                             :image="form[cover.field]"
+                             :alt="`Aperçu : ${cover.label}`"
+                             class="mt-1 w-40" />
+            <div v-else
+                 class="text-muted-foreground mt-1 flex aspect-2/3 w-40 items-center justify-center rounded-lg border border-dashed text-xs">
+              Facultative
             </div>
           </div>
         </div>

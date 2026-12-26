@@ -77,6 +77,7 @@ async function save(data: OeuvreFormData) {
     <OeuvreForm
       v-else-if="oeuvre"
       :initial="oeuvreToForm(oeuvre)"
+      :couverture-cle="oeuvre.id"
       title="Paramètres de l'œuvre"
       :description="`Modifiez les informations de « ${oeuvre.titre} ».`"
       submit-label="Enregistrer"

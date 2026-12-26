@@ -47,24 +47,21 @@ function askDelete(chapitre: Chapitre) {
       Les chapitres n'ont pas pu être chargés.
     </p>
 
-    <p v-else-if="!chapitres.length" class="text-muted-foreground text-sm">
-      Aucun chapitre pour le moment.
+    <p v-else-if="!chapitres.length"
+       class="text-muted-foreground rounded-lg border border-dashed px-4 py-10 text-center text-sm">
+      Aucun chapitre pour le moment. Créez le premier pour commencer à écrire.
     </p>
 
-    <ul v-else class="divide-y rounded-lg border">
-      <ChapitreListeItem
-        v-for="chapitre in chapitres"
-        :key="chapitre.id"
-        :chapitre="chapitre"
-        :oeuvre-id="oeuvreId"
-        @delete="askDelete(chapitre)"
-      />
+    <ul v-else class="bg-card divide-y overflow-hidden rounded-lg border">
+      <ChapitreListeItem v-for="chapitre in chapitres"
+                         :key="chapitre.id"
+                         :chapitre="chapitre"
+                         :oeuvre-id="oeuvreId"
+                         @delete="askDelete(chapitre)" />
     </ul>
 
-    <ChapitreDeleteDialog
-      v-model:open="deleteDialogOpen"
-      :chapitre="chapitreToDelete"
-      @deleted="removeChapitre"
-    />
+    <ChapitreDeleteDialog v-model:open="deleteDialogOpen"
+                          :chapitre="chapitreToDelete"
+                          @deleted="removeChapitre" />
   </section>
 </template>

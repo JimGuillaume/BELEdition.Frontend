@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router';
-import { ChevronRight, File, Folder } from '@lucide/vue';
+import { BookOpen, ChevronRight, FileText } from '@lucide/vue';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   SidebarMenuButton,
@@ -30,7 +30,7 @@ function onOpenChange(open: boolean) {
     <CollapsibleTrigger as-child>
       <SidebarMenuButton :tooltip="oeuvre.titre">
         <ChevronRight class="transition-transform duration-200" :class="{ 'rotate-90': open }" />
-        <Folder />
+        <BookOpen />
         <span>{{ oeuvre.titre }}</span>
       </SidebarMenuButton>
     </CollapsibleTrigger>
@@ -43,20 +43,16 @@ function onOpenChange(open: boolean) {
           Aucun chapitre
         </li>
         <SidebarMenuSubItem v-for="chapitre in chapitres" :key="chapitre.id">
-          <SidebarMenuSubButton
-            as-child
-            :class="activeClass"
-            :is-active="route.params.chapitreId === chapitre.id"
-          >
-            <RouterLink
-              :to="{
+          <SidebarMenuSubButton as-child
+                                :class="activeClass"
+                                :is-active="route.params.chapitreId === chapitre.id">
+            <RouterLink :to="{
                 name: 'chapitre-edition',
                 params: { id: oeuvre.id, chapitreId: chapitre.id },
               }"
-              :title="chapitre.titre"
-              @click="setOpenMobile(false)"
-            >
-              <File />
+                        :title="chapitre.titre"
+                        @click="setOpenMobile(false)">
+              <FileText />
               <span>{{ chapitre.titre }}</span>
             </RouterLink>
           </SidebarMenuSubButton>

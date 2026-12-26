@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink, useRouter } from 'vue-router';
-import { useEventListener } from '@vueuse/core';
+import { useEventListener, useScrollLock } from '@vueuse/core';
 import { ArrowLeft, BookOpen, Check, ListTree, Maximize2, Minimize2, PenLine } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { useSidebar } from '@/components/ui/sidebar';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { Scene } from '@/schemas/sceneSchema';
 import { useGetChapitreById } from '@/api/chapitre/useGetChapitreById';
 import { useAuth } from '@/composables/useAuth';
@@ -199,25 +199,20 @@ function onTitreBlur() {
   }
 }
 
-// --- Mode concentration : masque la sidebar et la liste des scènes ---
+// --- Mode concentration : la page recouvre tout l'écran (barre de menu, sidebar, scènes) ---
 
-const { open: sidebarOpen, setOpen } = useSidebar();
-const concentration = ref(false);
-let sidebarAvant = false;
+// La page défile alors dans son propre conteneur : on bloque le défilement derrière.
+const concentration = useScrollLock(document.body);
 
 function toggleConcentration() {
   concentration.value = !concentration.value;
-  if (concentration.value) {
-    sidebarAvant = sidebarOpen.value;
-    setOpen(false);
-  } else {
-    setOpen(sidebarAvant);
-  }
 }
 
-onBeforeUnmount(() => {
-  if (concentration.value) setOpen(sidebarAvant);
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape') concentration.value = false;
 });
+
+onBeforeUnmount(() => (concentration.value = false));
 
 // --- Enregistrement ---
 
@@ -253,54 +248,42 @@ onBeforeRouteUpdate(async (to, from) => {
 </script>
 
 <template>
-  <div class="w-full p-3 sm:p-4 md:px-6">
-    <div class="mb-4 flex min-h-8 flex-wrap items-center gap-2">
+  <div class="bg-sidebar dark:bg-background w-full flex-1 sm:p-4 md:px-6"
+       :class="{ 'fixed inset-0 z-50 overflow-y-auto sm:py-0 [--header-height:0px]': concentration }">
+    <div v-if="!concentration" class="flex min-h-8 flex-wrap items-center gap-2 p-2 sm:mb-4 sm:p-0">
       <Button v-if="chapitre" variant="ghost" size="sm" as-child>
-        <RouterLink
-          :to="{
+        <RouterLink :to="{
             name: 'chapitre-edition',
             params: { id: chapitre.oeuvreId, chapitreId: chapitre.id },
-          }"
-        >
+          }">
           <ArrowLeft data-icon="inline-start" />
           Retour au chapitre
         </RouterLink>
       </Button>
-      <Button
-        v-if="scenesListees.length"
-        variant="outline"
-        size="sm"
-        class="lg:hidden"
-        @click="panneauOuvert = true"
-      >
+      <Button v-if="scenesListees.length"
+              variant="outline"
+              size="sm"
+              class="lg:hidden"
+              @click="panneauOuvert = true">
         <ListTree data-icon="inline-start" />
         Scènes
       </Button>
-      <Button
-        v-if="libre && active && !active.locale"
-        variant="outline"
-        size="sm"
-        @click="rattacherDialogOpen = true"
-      >
+      <Button v-if="libre && active && !active.locale"
+              variant="outline"
+              size="sm"
+              @click="rattacherDialogOpen = true">
         <BookOpen data-icon="inline-start" />
         Rattacher à un chapitre
       </Button>
-
-      <div
-        v-if="active && !(active.locale && etat === 'enregistre')"
-        role="status"
-        class="text-muted-foreground ml-auto flex items-center gap-2 text-sm"
-      >
-        <template v-if="etat === 'erreur'">
-          <span class="text-destructive">Non enregistré</span>
-          <Button variant="outline" size="sm" @click="enregistrer">Réessayer</Button>
-        </template>
-        <template v-else-if="etat === 'enregistre'"><Check class="size-4" /> Enregistré</template>
-        <template v-else>Enregistrement…</template>
-      </div>
     </div>
 
-    <p v-if="status === 'loading'" class="text-muted-foreground">Chargement…</p>
+    <div v-if="status === 'loading'" role="status" class="flex items-start gap-8">
+      <span class="sr-only">Chargement…</span>
+      <div class="hidden w-60 shrink-0 gap-2 lg:grid">
+        <Skeleton v-for="n in 4" :key="n" class="h-12" />
+      </div>
+      <Skeleton class="mx-auto h-[70vh] w-full max-w-3xl" />
+    </div>
 
     <p v-else-if="status === 'error'" class="text-muted-foreground">
       {{
@@ -310,10 +293,8 @@ onBeforeRouteUpdate(async (to, from) => {
       }}
     </p>
 
-    <div
-      v-else-if="!active"
-      class="mx-auto grid max-w-md justify-items-center gap-4 py-24 text-center"
-    >
+    <div v-else-if="!active"
+         class="mx-auto grid max-w-md justify-items-center gap-4 py-24 text-center">
       <PenLine class="text-muted-foreground size-10" />
       <h1 class="text-xl font-semibold">{{ titre }}</h1>
       <p class="text-muted-foreground">
@@ -323,57 +304,61 @@ onBeforeRouteUpdate(async (to, from) => {
     </div>
 
     <div v-else class="flex items-start gap-8">
-      <aside
-        v-if="!concentration"
-        class="sticky top-[calc(var(--header-height)+1rem)] hidden max-h-[calc(100svh-var(--header-height)-2rem)] w-60 shrink-0 overflow-y-auto p-1 lg:block"
-      >
+      <aside v-if="!concentration"
+             class="sticky top-[calc(var(--header-height)+1rem)] hidden max-h-[calc(100svh-var(--header-height)-2rem)] w-60 shrink-0 overflow-y-auto p-1 lg:block">
         <p class="mb-3 truncate px-3 font-semibold" :title="titre">{{ titre }}</p>
-        <SceneNavigateur
-          :scenes="scenesListees"
-          :active-id="active.id"
-          :libre="libre"
-          :creating="creating"
-          @select="ouvrir"
-          @create="nouvelleScene"
-          @move="deplacer"
-          @delete="askDelete"
-        />
+        <SceneNavigateur :scenes="scenesListees"
+                         :active-id="active.id"
+                         :libre="libre"
+                         :creating="creating"
+                         @select="ouvrir"
+                         @create="nouvelleScene"
+                         @move="deplacer"
+                         @delete="askDelete" />
       </aside>
 
-      <article class="mx-auto w-full max-w-3xl min-w-0">
-        <input
-          :value="active.titre"
-          maxlength="255"
-          aria-label="Titre de la scène"
-          placeholder="Titre de la scène"
-          class="placeholder:text-muted-foreground mb-2 w-full bg-transparent text-2xl font-semibold outline-none"
-          @input="onTitre"
-          @blur="onTitreBlur"
-          @keydown.enter.prevent="editeur?.focus()"
-        />
-        <SceneEditeur
-          ref="editeur"
-          :key="`${active.cle}-${revision}`"
-          :contenu="active.contenu"
-          @update="modifier(active.cle, $event)"
-        >
+      <article class="bg-card mx-auto w-full max-w-3xl min-w-0 px-4 pt-6 sm:rounded-lg sm:border sm:px-14 sm:pt-10 sm:shadow-sm">
+        <input :value="active.titre"
+               maxlength="255"
+               aria-label="Titre de la scène"
+               placeholder="Titre de la scène"
+               class="placeholder:text-muted-foreground font-livre mb-3 w-full bg-transparent text-center text-2xl font-semibold outline-none sm:text-3xl"
+               @input="onTitre"
+               @blur="onTitreBlur"
+               @keydown.enter.prevent="editeur?.focus()" />
+        <SceneEditeur ref="editeur"
+                      :key="`${active.cle}-${revision}`"
+                      :contenu="active.contenu"
+                      @update="modifier(active.cle, $event)">
           <template #actions>
-            <span class="text-muted-foreground px-2 text-sm tabular-nums">
-              {{ formatMots(active.nbMots) }}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              :aria-pressed="concentration"
-              aria-label="Mode concentration"
-              :title="concentration ? 'Quitter le mode concentration' : 'Mode concentration'"
-              @click="toggleConcentration"
-            >
+            <Button variant="ghost"
+                    size="icon-sm"
+                    :aria-pressed="concentration"
+                    aria-label="Mode concentration"
+                    :title="concentration ? 'Quitter le mode concentration' : 'Mode concentration'"
+                    @click="toggleConcentration">
               <Minimize2 v-if="concentration" />
               <Maximize2 v-else />
             </Button>
           </template>
         </SceneEditeur>
+
+        <!-- Toujours visible en bas de la page : compteur de mots (F-MET-01) et enregistrement. -->
+        <footer class="bg-card text-muted-foreground sticky bottom-0 -mx-4 flex min-h-11 items-center justify-between gap-2 border-t px-4 text-xs sm:-mx-14 sm:rounded-b-lg sm:px-14">
+          <span class="tabular-nums">{{ formatMots(active.nbMots) }}</span>
+          <div role="status" class="flex items-center gap-2">
+            <template v-if="etat === 'erreur'">
+              <span class="text-destructive">Non enregistré</span>
+              <Button variant="outline" size="xs" @click="enregistrer">Réessayer</Button>
+            </template>
+            <template v-else-if="etat !== 'enregistre'">
+              Enregistrement…
+            </template>
+            <template v-else-if="!active.locale">
+              <Check class="size-3.5" /> Enregistré
+            </template>
+          </div>
+        </footer>
       </article>
     </div>
 
@@ -385,30 +370,24 @@ onBeforeRouteUpdate(async (to, from) => {
           <SheetDescription>Choisissez la scène à écrire.</SheetDescription>
         </SheetHeader>
         <div class="overflow-y-auto px-3 pb-4">
-          <SceneNavigateur
-            :scenes="scenesListees"
-            :active-id="active?.id"
-            :libre="libre"
-            :creating="creating"
-            @select="ouvrir"
-            @create="nouvelleScene"
-            @move="deplacer"
-            @delete="askDelete"
-          />
+          <SceneNavigateur :scenes="scenesListees"
+                           :active-id="active?.id"
+                           :libre="libre"
+                           :creating="creating"
+                           @select="ouvrir"
+                           @create="nouvelleScene"
+                           @move="deplacer"
+                           @delete="askDelete" />
         </div>
       </SheetContent>
     </Sheet>
 
-    <SceneRattacherDialog
-      v-if="libre"
-      v-model:open="rattacherDialogOpen"
-      :rattacher="rattacherScene"
-    />
+    <SceneRattacherDialog v-if="libre"
+                          v-model:open="rattacherDialogOpen"
+                          :rattacher="rattacherScene" />
 
-    <SceneDeleteDialog
-      v-model:open="deleteDialogOpen"
-      :scene="sceneToDelete"
-      :supprimer="supprimerScene"
-    />
+    <SceneDeleteDialog v-model:open="deleteDialogOpen"
+                       :scene="sceneToDelete"
+                       :supprimer="supprimerScene" />
   </div>
 </template>

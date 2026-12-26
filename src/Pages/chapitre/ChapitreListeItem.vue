@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ChevronRight, Trash } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ const emit = defineEmits<{ delete: [] }>();
 // ChapitreDto n'indique pas s'il y a des scènes : il faut les charger pour savoir si le
 // chevron doit être affiché.
 const scenes = ref<Scene[]>([]);
+const nbMots = computed(() => scenes.value.reduce((total, s) => total + s.nbMots, 0));
 
 onMounted(async () => {
   try {
@@ -31,13 +32,11 @@ onMounted(async () => {
     <div class="hover:bg-muted/50 relative flex items-center gap-3 px-3 py-2">
       <!-- relative z-10 : les boutons restent cliquables au-dessus du lien étiré -->
       <CollapsibleTrigger v-if="scenes.length" as-child>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          class="relative z-10"
-          :aria-label="`Scènes de ${chapitre.titre}`"
-          :title="open ? 'Masquer les scènes' : 'Afficher les scènes'"
-        >
+        <Button variant="ghost"
+                size="icon-sm"
+                class="relative z-10"
+                :aria-label="`Scènes de ${chapitre.titre}`"
+                :title="open ? 'Masquer les scènes' : 'Afficher les scènes'">
           <ChevronRight class="transition-transform duration-200" :class="{ 'rotate-90': open }" />
         </Button>
       </CollapsibleTrigger>
@@ -49,24 +48,27 @@ onMounted(async () => {
       </span>
       <div class="min-w-0 flex-1">
         <!-- Lien « étiré » : son ::after rend toute la ligne cliquable. -->
-        <RouterLink
-          :to="{ name: 'chapitre-edition', params: { id: oeuvreId, chapitreId: chapitre.id } }"
-          class="focus-visible:after:ring-primary block truncate font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2"
-        >
+        <RouterLink :to="{ name: 'chapitre-edition', params: { id: oeuvreId, chapitreId: chapitre.id } }"
+                    class="focus-visible:after:ring-primary block truncate font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2">
           {{ chapitre.titre }}
         </RouterLink>
         <p v-if="chapitre.resume" class="text-muted-foreground truncate text-sm">
           {{ chapitre.resume }}
         </p>
       </div>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        class="hover:text-destructive relative z-10"
-        :aria-label="`Supprimer ${chapitre.titre}`"
-        title="Supprimer"
-        @click="emit('delete')"
-      >
+      <span v-if="scenes.length"
+            class="text-muted-foreground shrink-0 text-right text-xs tabular-nums">
+        {{ formatMots(nbMots) }}
+        <span class="block">
+          {{ scenes.length }} {{ scenes.length < 2 ? 'scène' : 'scènes' }}
+        </span>
+      </span>
+      <Button variant="ghost"
+              size="icon-sm"
+              class="hover:text-destructive relative z-10"
+              :aria-label="`Supprimer ${chapitre.titre}`"
+              title="Supprimer"
+              @click="emit('delete')">
         <Trash />
       </Button>
     </div>
