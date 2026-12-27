@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import GuestLayout from '@/components/layout/GuestLayout.vue'
-import AccueilPage from '@/Pages/Accueil/AccueilPage.vue'
 import GuestHomePage from '@/Pages/Accueil/GuestHomePage.vue'
 import { useAuth } from '@/composables/useAuth'
 import { setUnauthorizedHandler } from '@/services/api'
@@ -44,9 +43,10 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         {
-          path: 'accueil',
+          path: 'accueil/:sceneId?',
           name: 'accueil',
-          component: AccueilPage,
+          component: () => import('@/Pages/Accueil/AccueilPage.vue'),
+          props: true,
           meta: { title: 'Accueil' },
         },
         {
@@ -74,6 +74,27 @@ const router = createRouter({
           component: () => import('@/Pages/oeuvre/OeuvreSettingsPage.vue'),
           props: true,
           meta: { title: "Paramètres de l'œuvre" },
+        },
+        {
+          path: 'oeuvres/:id/chapitres/nouveau',
+          name: 'chapitre-nouveau',
+          component: () => import('@/Pages/chapitre/ChapitreCreatePage.vue'),
+          props: true,
+          meta: { title: 'Nouveau chapitre' },
+        },
+        {
+          path: 'oeuvres/:id/chapitres/:chapitreId',
+          name: 'chapitre-edition',
+          component: () => import('@/Pages/chapitre/ChapitreEditPage.vue'),
+          props: true,
+          meta: { title: 'Chapitre' },
+        },
+        {
+          path: 'oeuvres/:id/chapitres/:chapitreId/ecriture/:sceneId?',
+          name: 'ecriture',
+          component: () => import('@/Pages/ecriture/EcriturePage.vue'),
+          props: true,
+          meta: { title: 'Écriture' },
         },
         {
           path: 'profil',

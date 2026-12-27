@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Oeuvre } from '@/schemas/oeuvreSchema';
 import { useGetOeuvreById } from '@/api/oeuvre/useGetOeuvreById';
 import { useOeuvres } from '@/composables/useOeuvres';
+import ChapitreListe from '@/Pages/chapitre/ChapitreListe.vue';
 import OeuvreCouverture from '@/Pages/oeuvre/OeuvreDetail/OeuvreCouverture.vue';
 import OeuvreDeleteDialog from '@/Pages/oeuvre/OeuvreOverview/OeuvreDeleteDialog.vue';
 
@@ -68,7 +69,7 @@ async function onDeleted(id: string) {
         />
         <div>Composant Infos/Tag</div>
       </div>
-      <div class="mt-6">Composant Chapitres</div>
+      <ChapitreListe :key="oeuvre.id" :oeuvre-id="oeuvre.id" class="mt-6" />
 
       <OeuvreDeleteDialog v-model:open="deleteDialogOpen" :oeuvre="oeuvre" @deleted="onDeleted" />
     </template>

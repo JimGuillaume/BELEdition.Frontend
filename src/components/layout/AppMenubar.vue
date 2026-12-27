@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
-import { LogOut, Menu } from '@lucide/vue';
 import AppLogo from '@/components/layout/AppLogo.vue';
+import { LogOut, Menu, Moon, Sun } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import {
     Menubar,
@@ -16,6 +16,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/composables/useAuth';
+import { useTheme } from '@/composables/useTheme';
 import { Permissions, type Permission } from '@/lib/permissions';
 
 // guest : barre utilisée par GuestLayout (connexion / inscription), hors SidebarProvider.
@@ -96,6 +97,8 @@ const menus = computed<NavMenu[]>(() =>
       .filter((menu) => menu.items.some((item) => !item.disabled)),
 );
 
+const { isDark, toggleDark } = useTheme();
+
 const guestLink = computed(() =>
     route.name === 'login'
       ? { to: { name: 'register' }, label: 'Créer un compte' }
@@ -109,7 +112,9 @@ async function onLogout() {
 </script>
 
 <template>
-  <header class="bg-background/95 supports-backdrop-filter:bg-background/80 sticky top-0 z-50 flex h-(--header-height) w-full shrink-0 items-center gap-2 border-b px-4 backdrop-blur">
+  <header
+    class="bg-background/95 supports-backdrop-filter:bg-background/80 sticky top-0 z-50 flex h-(--header-height) w-full shrink-0 items-center gap-2 border-b px-4 backdrop-blur"
+  >
     <AppLogo />
 
     <!-- AppLayout : navigation complète -->
@@ -172,5 +177,15 @@ async function onLogout() {
         <RouterLink :to="guestLink.to">{{ guestLink.label }}</RouterLink>
       </Button>
     </template>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      :aria-label="isDark ? 'Activer le mode clair' : 'Activer le mode sombre'"
+      :title="isDark ? 'Mode clair' : 'Mode sombre'"
+      @click="toggleDark()"
+    >
+      <Sun v-if="isDark" />
+      <Moon v-else />
+    </Button>
   </header>
 </template>
