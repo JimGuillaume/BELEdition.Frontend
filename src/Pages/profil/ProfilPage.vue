@@ -16,6 +16,7 @@ import type { User } from '@/schemas/userSchema';
 import type { Oeuvre } from '@/schemas/oeuvreSchema';
 import { useAuth } from '@/composables/useAuth';
 import { useOeuvres } from '@/composables/useOeuvres';
+import { useEncyclopedie } from '@/composables/useEncyclopedie';
 import { useGetUserById } from '@/api/user/useGetUserById';
 
 // Page Profil : consultation seule (identité, statistiques, œuvres récentes).
@@ -27,6 +28,8 @@ const status = ref<'loading' | 'ready' | 'error'>('loading');
 
 // Même liste que la sidebar et la page Œuvres, déjà triée par date de modification décroissante.
 const { oeuvres, loading: oeuvresLoading, fetchOeuvres } = useOeuvres();
+
+const { univers, fiches, status: encyclopedieStatus, fetchEncyclopedie } = useEncyclopedie();
 
 const RECENT_COUNT = 4;
 const recentOeuvres = computed(() => oeuvres.value.slice(0, RECENT_COUNT));
@@ -43,7 +46,7 @@ const memberSince = computed(() => {
       : date.toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
 });
 
-// value null : statistique pas encore calculable (chapitres, scènes, univers, fiches et
+// value null : statistique pas encore calculable (mots, chapitres, scènes) ou pas encore chargée
 interface Stat {
     label: string;
     value: number | null;
@@ -54,8 +57,8 @@ const stats = computed<Stat[]>(() => [
     { label: 'Mots écrits', value: null },
     { label: 'Chapitres', value: null },
     { label: 'Scènes', value: null },
-    { label: 'Univers', value: null },
-    { label: 'Fiches', value: null },
+    { label: 'Univers', value: encyclopedieStatus.value === 'ready' ? univers.value.length : null },
+    { label: 'Fiches', value: encyclopedieStatus.value === 'ready' ? fiches.value.length : null },
 ]);
 
 function formatDate(o: Oeuvre) {
@@ -64,6 +67,7 @@ function formatDate(o: Oeuvre) {
 
 onMounted(async () => {
     fetchOeuvres();
+    fetchEncyclopedie();
 
     // Le routeur garantit qu'un utilisateur est connecté (requiresAuth).
     const id = currentUser.value?.id;

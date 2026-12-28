@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import GuestLayout from '@/components/layout/GuestLayout.vue'
+import AccueilPage from '@/Pages/Accueil/AccueilPage.vue'
 import GuestHomePage from '@/Pages/Accueil/GuestHomePage.vue'
 import { useAuth } from '@/composables/useAuth'
 import { setUnauthorizedHandler } from '@/services/api'
@@ -43,10 +44,9 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         {
-          path: 'accueil/:sceneId?',
+          path: 'accueil',
           name: 'accueil',
-          component: () => import('@/Pages/Accueil/AccueilPage.vue'),
-          props: true,
+          component: AccueilPage,
           meta: { title: 'Accueil' },
         },
         {
@@ -76,27 +76,6 @@ const router = createRouter({
           meta: { title: "Paramètres de l'œuvre" },
         },
         {
-          path: 'oeuvres/:id/chapitres/nouveau',
-          name: 'chapitre-nouveau',
-          component: () => import('@/Pages/chapitre/ChapitreCreatePage.vue'),
-          props: true,
-          meta: { title: 'Nouveau chapitre' },
-        },
-        {
-          path: 'oeuvres/:id/chapitres/:chapitreId',
-          name: 'chapitre-edition',
-          component: () => import('@/Pages/chapitre/ChapitreEditPage.vue'),
-          props: true,
-          meta: { title: 'Chapitre' },
-        },
-        {
-          path: 'oeuvres/:id/chapitres/:chapitreId/ecriture/:sceneId?',
-          name: 'ecriture',
-          component: () => import('@/Pages/ecriture/EcriturePage.vue'),
-          props: true,
-          meta: { title: 'Écriture' },
-        },
-        {
           path: 'profil',
           name: 'profil',
           component: () => import('@/Pages/profil/ProfilPage.vue'),
@@ -107,6 +86,52 @@ const router = createRouter({
           name: 'parametres',
           component: () => import('@/Pages/profil/ParametresPage.vue'),
           meta: { title: 'Paramètres' },
+        },
+        {
+          path: 'encyclopedie',
+          name: 'encyclopedie',
+          component: () => import('@/Pages/encyclopedie/EncyclopediePage.vue'),
+          meta: { title: 'Encyclopédie' },
+        },
+        {
+          path: 'univers/nouveau',
+          name: 'univers-nouveau',
+          component: () => import('@/Pages/univers/UniversCreatePage.vue'),
+          meta: { title: 'Nouvel univers', permission: Permissions.OeuvreGerer },
+        },
+        {
+          path: 'univers/:id',
+          name: 'univers-detail',
+          component: () => import('@/Pages/univers/UniversDetailPage.vue'),
+          props: true,
+          meta: { title: 'Univers' },
+        },
+        {
+          path: 'univers/:id/modifier',
+          name: 'univers-modifier',
+          component: () => import('@/Pages/univers/UniversEditPage.vue'),
+          props: true,
+          meta: { title: "Modifier l'univers", permission: Permissions.OeuvreGerer },
+        },
+        {
+          path: 'fiches/nouvelle',
+          name: 'fiche-nouvelle',
+          component: () => import('@/Pages/fiche/FicheCreatePage.vue'),
+          meta: { title: 'Nouvelle fiche', permission: Permissions.OeuvreGerer },
+        },
+        {
+          path: 'fiches/:id',
+          name: 'fiche-detail',
+          component: () => import('@/Pages/fiche/FicheDetailPage.vue'),
+          props: true,
+          meta: { title: 'Fiche' },
+        },
+        {
+          path: 'fiches/:id/modifier',
+          name: 'fiche-modifier',
+          component: () => import('@/Pages/fiche/FicheEditPage.vue'),
+          props: true,
+          meta: { title: 'Modifier la fiche', permission: Permissions.OeuvreGerer },
         },
         {
           path: 'admin/utilisateurs', name: 'admin-utilisateurs',
