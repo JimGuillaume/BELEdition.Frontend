@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
-import { Globe, Library } from '@lucide/vue';
+import { Library } from '@lucide/vue';
+import AppSidebarUniversItem from '@/components/layout/AppSidebarUniversItem.vue';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -22,9 +23,6 @@ const { setOpenMobile } = useSidebar();
 const { univers, fetchEncyclopedie } = useEncyclopedie();
 
 onMounted(fetchEncyclopedie);
-
-const estActif = (id: string) =>
-  ['univers-detail', 'univers-modifier'].includes(String(route.name)) && route.params.id === id;
 </script>
 
 <template>
@@ -44,19 +42,7 @@ const estActif = (id: string) =>
             </RouterLink>
           </SidebarMenuButton>
         </SidebarMenuItem>
-        <SidebarMenuItem v-for="u in univers" :key="u.id">
-          <SidebarMenuButton as-child
-                             :tooltip="u.nom"
-                             :class="activeClass"
-                             :is-active="estActif(u.id)">
-            <RouterLink :to="{ name: 'univers-detail', params: { id: u.id } }"
-                        :title="u.nom"
-                        @click="setOpenMobile(false)">
-              <Globe class="text-univers" />
-              <span>{{ u.nom }}</span>
-            </RouterLink>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        <AppSidebarUniversItem v-for="u in univers" :key="u.id" :univers="u" :active-class="activeClass" />
       </SidebarMenu>
     </SidebarGroupContent>
   </SidebarGroup>
