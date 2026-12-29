@@ -44,9 +44,10 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         {
-          path: 'accueil',
+          path: 'accueil/:sceneId?',
           name: 'accueil',
           component: AccueilPage,
+          props: true,
           meta: { title: 'Accueil' },
         },
         {
@@ -74,6 +75,27 @@ const router = createRouter({
           component: () => import('@/Pages/oeuvre/OeuvreSettingsPage.vue'),
           props: true,
           meta: { title: "Paramètres de l'œuvre" },
+        },
+        {
+          path: 'oeuvres/:id/chapitres/nouveau',
+          name: 'chapitre-nouveau',
+          component: () => import('@/Pages/chapitre/ChapitreCreatePage.vue'),
+          props: true,
+          meta: { title: 'Nouveau chapitre' },
+        },
+        {
+          path: 'oeuvres/:id/chapitres/:chapitreId',
+          name: 'chapitre-edition',
+          component: () => import('@/Pages/chapitre/ChapitreEditPage.vue'),
+          props: true,
+          meta: { title: 'Chapitre' },
+        },
+        {
+          path: 'oeuvres/:id/chapitres/:chapitreId/ecriture/:sceneId?',
+          name: 'ecriture',
+          component: () => import('@/Pages/ecriture/EcriturePage.vue'),
+          props: true,
+          meta: { title: 'Écriture' },
         },
         {
           path: 'profil',
