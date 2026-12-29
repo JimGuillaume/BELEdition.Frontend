@@ -4,21 +4,21 @@ import { useRouter } from 'vue-router';
 import { useEventListener } from '@vueuse/core';
 import { Search } from '@lucide/vue';
 import { ListboxFilter } from 'reka-ui';
+import AppRechercheResultats from '@/components/layout/AppRechercheResultats.vue';
 import { Button } from '@/components/ui/button';
-import { CommandDialog, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
+import { CommandDialog } from '@/components/ui/command';
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group';
-import { useRecherche, type ResultatRecherche } from '@/composables/useRecherche';
+import { lienResultat, useRecherche } from '@/composables/useRecherche';
+import type { ResultatRecherche } from '@/schemas/rechercheSchema';
 
 const router = useRouter();
 
 const open = ref(false);
 const recherche = ref('');
-const { terme, categories, loading, chapitresEnErreur, charger } = useRecherche(recherche);
+const { terme, categories, status } = useRecherche(recherche);
 
 watch(open, (ouvert) => {
-  if (!ouvert) return;
-  recherche.value = '';
-  void charger();
+  if (ouvert) recherche.value = '';
 });
 
 useEventListener(window, 'keydown', (event: KeyboardEvent) => {
@@ -28,9 +28,13 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   }
 });
 
+function onEntree(event: KeyboardEvent) {
+  if (status.value === 'loading') event.stopPropagation();
+}
+
 async function ouvrir(resultat: ResultatRecherche) {
   open.value = false;
-  await router.push(resultat.to);
+  await router.push(lienResultat(resultat));
 }
 </script>
 
@@ -56,12 +60,14 @@ async function ouvrir(resultat: ResultatRecherche) {
     class="top-[15%] sm:max-w-lg"
   >
     <!-- Pas de CommandInput : son filtre ignore les éléments chargés après la saisie.
-         Le filtrage est fait par useRecherche. -->
-    <div class="p-1 pb-0">
+         Le filtrage est fait par le backend.
+         Entrée est ignorée pendant le chargement : la liste est encore celle de la saisie précédente. -->
+    <div class="p-1 pb-0" @keydown.enter.capture="onEntree">
       <InputGroup class="bg-input/30 h-9">
         <ListboxFilter
           v-model="recherche"
           auto-focus
+          maxlength="255"
           data-slot="input-group-control"
           placeholder="Œuvre, chapitre, univers, personnage…"
           aria-label="Rechercher"
@@ -73,36 +79,15 @@ async function ouvrir(resultat: ResultatRecherche) {
       </InputGroup>
     </div>
 
-    <CommandList class="max-h-[60svh]">
-      <CommandGroup
-        v-for="categorie in categories"
-        :key="categorie.label"
-        :heading="categorie.label"
-      >
-        <CommandItem
-          v-for="resultat in categorie.resultats"
-          :key="resultat.id"
-          :value="resultat.id"
-          @select="ouvrir(resultat)"
-        >
-          <component :is="categorie.icone" />
-          <div class="min-w-0 flex-1">
-            <p class="truncate">{{ resultat.titre }}</p>
-            <p v-if="resultat.detail" class="text-muted-foreground truncate text-xs">
-              {{ resultat.detail }}
-            </p>
-          </div>
-        </CommandItem>
-      </CommandGroup>
-    </CommandList>
+    <AppRechercheResultats :categories="categories" @select="ouvrir" />
 
     <div role="status" class="text-muted-foreground text-center text-sm">
       <p v-if="!terme" class="py-6">Saisissez un titre ou un nom.</p>
-      <p v-else-if="loading" class="py-3">Chargement…</p>
-      <template v-else>
-        <p v-if="!categories.length" class="py-6">Aucun résultat.</p>
-        <p v-if="chapitresEnErreur" class="py-3">Certains chapitres n'ont pas pu être chargés.</p>
-      </template>
+      <p v-else-if="status === 'loading'" class="py-3">Recherche…</p>
+      <p v-else-if="status === 'error'" class="py-6">
+        La recherche a échoué. Veuillez réessayer plus tard.
+      </p>
+      <p v-else-if="!categories.length" class="py-6">Aucun résultat.</p>
     </div>
   </CommandDialog>
 </template>

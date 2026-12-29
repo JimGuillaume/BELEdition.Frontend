@@ -16,9 +16,6 @@ const pending = new Map<string, Promise<void>>();
 const comparer = (a: Chapitre, b: Chapitre) =>
   a.ordre - b.ordre || Date.parse(a.dateCreation) - Date.parse(b.dateCreation);
 
-// Lecture réactive, pour parcourir les chapitres de plusieurs œuvres (recherche).
-export const chapitresDe = (oeuvreId: string) => parOeuvre.get(oeuvreId);
-
 export function useChapitres(oeuvreId: MaybeRefOrGetter<string>) {
   const entry = computed(() => parOeuvre.get(toValue(oeuvreId)));
 

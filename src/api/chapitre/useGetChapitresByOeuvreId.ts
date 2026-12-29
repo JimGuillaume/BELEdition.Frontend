@@ -9,8 +9,6 @@ export async function useGetChapitresByOeuvreId(oeuvreId: string): Promise<Chapi
     return ChapitreSchema.array().parse(response.data);
   } catch (error) {
     toast.error('Impossible de charger les chapitres', {
-      // Même id : un seul toast quand les chapitres de plusieurs œuvres échouent ensemble.
-      id: 'chapitres-chargement',
       description: 'Veuillez réessayer plus tard.',
     });
     throw error;
