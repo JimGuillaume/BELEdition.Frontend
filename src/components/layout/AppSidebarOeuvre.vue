@@ -30,7 +30,7 @@ function onOpenChange(open: boolean) {
     <CollapsibleTrigger as-child>
       <SidebarMenuButton :tooltip="oeuvre.titre">
         <ChevronRight class="transition-transform duration-200" :class="{ 'rotate-90': open }" />
-        <Folder />
+        <Folder class="text-oeuvre" />
         <span>{{ oeuvre.titre }}</span>
       </SidebarMenuButton>
     </CollapsibleTrigger>
@@ -45,6 +45,7 @@ function onOpenChange(open: boolean) {
         <SidebarMenuSubItem v-for="chapitre in chapitres" :key="chapitre.id">
           <SidebarMenuSubButton
             as-child
+            class="[&>svg]:text-chapitre"
             :class="activeClass"
             :is-active="route.params.chapitreId === chapitre.id"
           >

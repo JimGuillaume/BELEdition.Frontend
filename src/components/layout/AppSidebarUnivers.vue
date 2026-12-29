@@ -39,7 +39,7 @@ const estActif = (id: string) =>
                              :class="activeClass"
                              :is-active="route.name === 'encyclopedie'">
             <RouterLink :to="{ name: 'encyclopedie' }" @click="setOpenMobile(false)">
-              <Library />
+              <Library class="text-univers" />
               <span>Univers et fiches</span>
             </RouterLink>
           </SidebarMenuButton>
@@ -52,7 +52,7 @@ const estActif = (id: string) =>
             <RouterLink :to="{ name: 'univers-detail', params: { id: u.id } }"
                         :title="u.nom"
                         @click="setOpenMobile(false)">
-              <Globe />
+              <Globe class="text-univers" />
               <span>{{ u.nom }}</span>
             </RouterLink>
           </SidebarMenuButton>
