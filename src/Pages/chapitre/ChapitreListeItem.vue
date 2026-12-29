@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ChevronRight, Trash } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import type { Chapitre } from '@/schemas/chapitreSchema';
-import type { Scene } from '@/schemas/sceneSchema';
-import { useGetScenesByChapitreId } from '@/api/scene/useGetScenesByChapitreId';
+import { useScenes } from '@/composables/useScenes';
 import { formatMots } from '@/lib/mots';
 
 // Une ligne de la liste des chapitres, dépliable si le chapitre a des scènes.
@@ -14,16 +13,10 @@ const props = defineProps<{ chapitre: Chapitre; oeuvreId: string }>();
 const emit = defineEmits<{ delete: [] }>();
 
 // ChapitreDto n'indique pas s'il y a des scènes : il faut les charger pour savoir si le
-// chevron doit être affiché.
-const scenes = ref<Scene[]>([]);
+// chevron doit être affiché. Liste partagée avec la sidebar.
+const { scenes, fetchScenes } = useScenes(() => props.chapitre.id);
 
-onMounted(async () => {
-  try {
-    scenes.value = await useGetScenesByChapitreId(props.chapitre.id);
-  } catch {
-    // Erreur déjà signalée par un toast ; le chapitre reste affiché sans chevron.
-  }
-});
+onMounted(fetchScenes);
 </script>
 
 <template>

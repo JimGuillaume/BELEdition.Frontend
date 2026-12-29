@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { ArrowDown, ArrowUp, Plus, Trash } from '@lucide/vue';
+import { ArrowDown, ArrowUp, PenLine, Plus, Trash } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import type { Scene } from '@/schemas/sceneSchema';
 import { formatMots } from '@/lib/mots';
@@ -41,6 +41,7 @@ const total = computed(() => props.scenes.reduce((sum, s) => sum + s.nbMots, 0))
           :aria-current="scene.id === activeId ? 'true' : undefined"
           @click="emit('select', scene.id)"
         >
+          <PenLine class="text-scene mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span v-if="!libre" class="text-muted-foreground text-sm tabular-nums">{{
             index + 1
           }}</span>

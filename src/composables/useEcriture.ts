@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useDebounceFn, useEventListener } from '@vueuse/core';
 import { toast } from 'vue-sonner';
 import type { Scene } from '@/schemas/sceneSchema';
@@ -7,6 +7,7 @@ import { useDeleteScene } from '@/api/scene/useDeleteScene';
 import { useGetScenesByChapitreId } from '@/api/scene/useGetScenesByChapitreId';
 import { useGetScenesLibres } from '@/api/scene/useGetScenesLibres';
 import { useUpdateScene } from '@/api/scene/useUpdateScene';
+import { publierScenes } from '@/composables/useScenes';
 import { brouillonScene } from '@/lib/brouillonScene';
 import { PLACEHOLDER_SCENE_STATUS_ID } from '@/lib/placeholderRefs';
 
@@ -46,6 +47,22 @@ export function useEcriture(userId: string) {
     if (echec.value && modifiees.size) return 'erreur';
     return modifiees.size ? 'modifie' : 'enregistre';
   });
+
+  // Chapitre auquel appartient la liste ; null = scènes libres.
+  const chapitreCharge = ref<string | null>(null);
+
+  // La sidebar suit les créations, renommages, déplacements et suppressions.
+  watch(
+    () =>
+      scenes.value.map(({ id, titre, nbMots }) => ({
+        id,
+        titre: titre.trim() || TITRE_PAR_DEFAUT,
+        nbMots,
+      })),
+    (liste) => {
+      if (chapitreCharge.value) publierScenes(chapitreCharge.value, liste);
+    },
+  );
 
   const trouver = (cle: string) => scenes.value.find((s) => s.cle === cle);
 
@@ -207,6 +224,7 @@ export function useEcriture(userId: string) {
     if (!estActuel()) return;
     modifiees.clear();
     echec.value = false;
+    chapitreCharge.value = chapitreId;
     scenes.value = loaded.map(depuisBackend);
     [...scenes.value].forEach(recupererBrouillon);
     if (!chapitreId) recupererPageBlanche();
