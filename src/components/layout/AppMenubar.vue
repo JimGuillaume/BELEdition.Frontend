@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { LogOut, Menu } from '@lucide/vue';
 import AppLogo from '@/components/layout/AppLogo.vue';
+import AppRecherche from '@/components/layout/AppRecherche.vue';
 import { Button } from '@/components/ui/button';
 import {
     Menubar,
@@ -148,6 +149,8 @@ async function onLogout() {
       </Menubar>
 
       <div class="ml-auto flex items-center gap-2">
+        <AppRecherche />
+
         <!-- Mobile (< md) : toutes les sections regroupées dans un seul menu -->
         <Menubar class="border-none bg-transparent shadow-none md:hidden">
           <MenubarMenu>
