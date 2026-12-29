@@ -43,7 +43,7 @@ async function ouvrir(resultat: ResultatRecherche) {
   <Button
     variant="outline"
     size="sm"
-    class="text-muted-foreground lg:w-56 lg:justify-start"
+    class="text-muted-foreground lg:w-56 lg:justify-start xl:w-72"
     aria-label="Rechercher"
     aria-keyshortcuts="Control+K Meta+K"
     @click="open = true"

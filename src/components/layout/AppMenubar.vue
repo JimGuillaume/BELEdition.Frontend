@@ -124,33 +124,38 @@ async function onLogout() {
 
 <template>
   <header class="bg-background/95 supports-backdrop-filter:bg-background/80 sticky top-0 z-50 flex h-(--header-height) w-full shrink-0 items-center gap-2 border-b px-4 backdrop-blur">
-    <AppLogo />
+    <!-- Côtés en flex-1 : la recherche reste centrée, et se décale au lieu de chevaucher les menus. -->
+    <div class="flex flex-1 items-center gap-2">
+      <AppLogo />
 
-    <!-- AppLayout : navigation complète -->
+      <!-- AppLayout : navigation complète -->
+      <template v-if="!guest">
+        <Separator orientation="vertical" class="mx-1 h-6! self-center!" />
+        <!-- SidebarTrigger n'existe que dans AppLayout (SidebarProvider) -->
+        <SidebarTrigger />
+
+        <!-- Desktop (≥ md, même seuil que la sidebar) : un menu par section -->
+        <Menubar class="hidden border-none bg-transparent shadow-none md:flex">
+          <MenubarMenu v-for="menu in menus" :key="menu.label">
+            <MenubarTrigger>{{ menu.label }}</MenubarTrigger>
+            <MenubarContent>
+              <template v-for="item in menu.items" :key="item.label">
+                <MenubarSeparator v-if="item.separatorBefore" />
+                <MenubarItem v-if="item.to" as-child>
+                  <RouterLink :to="item.to">{{ item.label }}</RouterLink>
+                </MenubarItem>
+                <MenubarItem v-else :disabled="item.disabled">{{ item.label }}</MenubarItem>
+              </template>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+      </template>
+    </div>
+
     <template v-if="!guest">
-      <Separator orientation="vertical" class="mx-1 h-6! self-center!" />
-      <!-- SidebarTrigger n'existe que dans AppLayout (SidebarProvider) -->
-      <SidebarTrigger />
+      <AppRecherche />
 
-      <!-- Desktop (≥ md, même seuil que la sidebar) : un menu par section -->
-      <Menubar class="hidden border-none bg-transparent shadow-none md:flex">
-        <MenubarMenu v-for="menu in menus" :key="menu.label">
-          <MenubarTrigger>{{ menu.label }}</MenubarTrigger>
-          <MenubarContent>
-            <template v-for="item in menu.items" :key="item.label">
-              <MenubarSeparator v-if="item.separatorBefore" />
-              <MenubarItem v-if="item.to" as-child>
-                <RouterLink :to="item.to">{{ item.label }}</RouterLink>
-              </MenubarItem>
-              <MenubarItem v-else :disabled="item.disabled">{{ item.label }}</MenubarItem>
-            </template>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-
-      <div class="ml-auto flex items-center gap-2">
-        <AppRecherche />
-
+      <div class="flex flex-1 items-center justify-end gap-2">
         <!-- Mobile (< md) : toutes les sections regroupées dans un seul menu -->
         <Menubar class="border-none bg-transparent shadow-none md:hidden">
           <MenubarMenu>
@@ -184,7 +189,7 @@ async function onLogout() {
     <!-- GuestLayout : un seul lien, vers l'autre page d'authentification
          (sur l'accueil invité, « Se connecter » : « Créer un compte » est déjà dans la page) -->
     <template v-else>
-      <Button variant="outline" size="sm" class="ml-auto" as-child>
+      <Button variant="outline" size="sm" as-child>
         <RouterLink :to="guestLink.to">{{ guestLink.label }}</RouterLink>
       </Button>
     </template>
