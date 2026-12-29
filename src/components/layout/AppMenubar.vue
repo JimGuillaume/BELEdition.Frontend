@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
-import { LogOut, Menu } from '@lucide/vue';
+import { LogOut, Menu, Moon, Sun } from '@lucide/vue';
 import AppLogo from '@/components/layout/AppLogo.vue';
 import AppRecherche from '@/components/layout/AppRecherche.vue';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/composables/useAuth';
+import { useTheme } from '@/composables/useTheme';
 import { Permissions, type Permission } from '@/lib/permissions';
 
 // guest : barre utilisée par GuestLayout (connexion / inscription), hors SidebarProvider.
@@ -28,6 +29,11 @@ const route = useRoute();
 const router = useRouter();
 
 const { logout, hasPermission } = useAuth();
+const { isDark, toggleDark } = useTheme();
+
+const libelleTheme = computed(() =>
+    isDark.value ? 'Passer en mode clair' : 'Passer en mode sombre',
+);
 
 // Une seule définition pour la barre desktop et le menu mobile.
 // to absent : entrée pas encore branchée. disabled : écran pas encore créé.
@@ -177,6 +183,18 @@ async function onLogout() {
             </MenubarContent>
           </MenubarMenu>
         </Menubar>
+
+        <!-- L'icône montre le thème vers lequel on bascule -->
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          :aria-label="libelleTheme"
+          :title="libelleTheme"
+          @click="toggleDark()"
+        >
+          <Sun v-if="isDark" />
+          <Moon v-else />
+        </Button>
 
         <!-- Texte masqué sur mobile : icône seule -->
         <Button variant="secondary" size="sm" aria-label="Déconnexion" @click="onLogout">
