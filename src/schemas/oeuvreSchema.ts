@@ -6,6 +6,8 @@ export const OeuvreSchema = z.object({
   resume: z.string().nullable(),
   couverturePremiere: z.url().nullable(),
   couvertureQuatrieme: z.url().nullable(),
+  // Somme des mots des scènes, calculée par le backend.
+  nbMots: z.number().int(),
   dateCreation: z.iso.datetime({ local: true }),
   dateModification: z.iso.datetime({ local: true }).nullable(),
 });
