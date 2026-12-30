@@ -175,13 +175,22 @@ const router = createRouter({
           component: () => import('@/Pages/admin/roles/AdminRolesPage.vue'),
           meta: { title: 'Rôles et permissions', permission: Permissions.RoleGerer }
         },
+        {
+          // Le personnel d'édition n'y voit que les scènes (F-SCE-07).
+          path: 'admin/corbeille', name: 'admin-corbeille',
+          component: () => import('@/Pages/admin/corbeille/CorbeillePage.vue'),
+          meta: {
+            title: 'Corbeille',
+            permission: [Permissions.CorbeilleRestaurer, Permissions.SceneGererToutes],
+          }
+        },
       ],
     },
   ],
 })
 
 router.beforeEach(async (to) => {
-  const { isAuthenticated, loadMe, hasPermission } = useAuth()
+  const { isAuthenticated, loadMe, hasAnyPermission } = useAuth()
 
   if (!isAuthenticated.value) await loadMe()
 
@@ -191,7 +200,7 @@ router.beforeEach(async (to) => {
 
   if (to.meta.guestOnly && isAuthenticated.value) return { name: 'accueil' }
 
-  if (to.meta.permission && !hasPermission(to.meta.permission)) {
+  if (to.meta.permission && !hasAnyPermission(...[to.meta.permission].flat())) {
     return { name: 'accueil' }
   }
 })
