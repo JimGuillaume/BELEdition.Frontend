@@ -156,6 +156,11 @@ const router = createRouter({
           meta: { title: 'Modifier la fiche', permission: Permissions.OeuvreGerer },
         },
         {
+          path: 'admin', name: 'admin-tableau-de-bord',
+          component: () => import('@/Pages/admin/tableau-de-bord/AdminDashboardPage.vue'),
+          meta: { title: 'Tableau de bord', permission: Permissions.StatistiquesConsulter }
+        },
+        {
           path: 'admin/utilisateurs', name: 'admin-utilisateurs',
           component: () => import('@/Pages/admin/utilisateurs/AdminUserListPage.vue'),
           meta: { title: 'Utilisateurs', permission: Permissions.UtilisateurGerer }
