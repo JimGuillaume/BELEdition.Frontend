@@ -6,13 +6,13 @@ import AppLogo from '@/components/layout/AppLogo.vue';
 import AppRecherche from '@/components/layout/AppRecherche.vue';
 import { Button } from '@/components/ui/button';
 import {
-      Menubar,
-      MenubarContent,
-      MenubarItem,
-      MenubarLabel,
-      MenubarMenu,
-      MenubarSeparator,
-      MenubarTrigger,
+        Menubar,
+        MenubarContent,
+        MenubarItem,
+        MenubarLabel,
+        MenubarMenu,
+        MenubarSeparator,
+        MenubarTrigger,
 } from '@/components/ui/menubar';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -28,108 +28,116 @@ defineProps<{ guest?: boolean }>();
 const route = useRoute();
 const router = useRouter();
 
-const { logout, hasPermission } = useAuth();
+const { logout, hasAnyPermission } = useAuth();
 const { isDark, toggleDark } = useTheme();
 
 const libelleTheme = computed(() =>
-      isDark.value ? 'Passer en mode clair' : 'Passer en mode sombre',
+        isDark.value ? 'Passer en mode clair' : 'Passer en mode sombre',
 );
 
 // Une seule définition pour la barre desktop et le menu mobile.
 // to absent : entrée pas encore branchée. disabled : écran pas encore créé.
-// permission : entrée masquée sans cette permission. Ce n'est que de l'affichage :
+// permission : entrée masquée sans cette permission (ou sans aucune de la liste). Ce n'est que de l'affichage :
 // le routeur (meta.permission) et le backend protègent les pages.
 interface NavItem {
-      label: string;
-      to?: RouteLocationRaw;
-      disabled?: boolean;
-      permission?: Permission;
-      separatorBefore?: boolean;
+        label: string;
+        to?: RouteLocationRaw;
+        disabled?: boolean;
+        permission?: Permission | Permission[];
+        separatorBefore?: boolean;
 }
 interface NavMenu {
-      label: string;
-      items: NavItem[];
+        label: string;
+        items: NavItem[];
 }
 
 const allMenus: NavMenu[] = [
-      {
-        label: 'Profil',
-        items: [
-          { label: 'Mon profil', to: { name: 'profil' } },
-          { label: 'Paramètres', to: { name: 'parametres' } },
-        ],
-      },
-      {
-        label: 'Œuvres',
-        items: [
-          { label: 'Toutes les œuvres', to: '/oeuvres' },
-          { label: 'Nouvelle œuvre', to: { name: 'oeuvre-nouvelle' }, separatorBefore: true },
-        ],
-      },
-      {
-        label: 'Encyclopédie',
-        items: [
-          { label: 'Univers et fiches', to: { name: 'encyclopedie' } },
+        {
+          label: 'Profil',
+          items: [
+            { label: 'Mon profil', to: { name: 'profil' } },
+            { label: 'Paramètres', to: { name: 'parametres' } },
+          ],
+        },
+        {
+          label: 'Œuvres',
+          items: [
+            { label: 'Toutes les œuvres', to: '/oeuvres' },
+            { label: 'Nouvelle œuvre', to: { name: 'oeuvre-nouvelle' }, separatorBefore: true },
+          ],
+        },
+        {
+          label: 'Encyclopédie',
+          items: [
+            { label: 'Univers et fiches', to: { name: 'encyclopedie' } },
+            {
+              label: 'Nouvel univers',
+              to: { name: 'univers-nouveau' },
+              permission: Permissions.OeuvreGerer,
+              separatorBefore: true,
+            },
+            {
+              label: 'Nouvelle fiche',
+              to: { name: 'fiche-nouvelle' },
+              permission: Permissions.OeuvreGerer,
+            },
+          ],
+        },
+        // Back-office (cahier des charges 7.2)
+        {
+          label: 'Administration',
+          items: [
+            {
+              label: 'Tableau de bord',
+              to: { name: 'admin-tableau-de-bord' },
+              permission: Permissions.StatistiquesConsulter,
+            },
+            {
+              label: 'Utilisateurs',
+              to: { name: 'admin-utilisateurs' },
+              permission: Permissions.UtilisateurGerer,
+            },
+            {
+              label: 'Rôles et permissions',
+              to: { name: 'admin-roles' },
+              permission: Permissions.RoleGerer,
+              separatorBefore: true,
+            },
+              // Écran pas encore créé : à remplacer par un lien (to)
           {
-            label: 'Nouvel univers',
-            to: { name: 'univers-nouveau' },
-            permission: Permissions.OeuvreGerer,
-            separatorBefore: true,
+            label: 'Paiements en retard',
+            disabled: true,
+            permission: Permissions.PaiementConsulter,
           },
-          {
-            label: 'Nouvelle fiche',
-            to: { name: 'fiche-nouvelle' },
-            permission: Permissions.OeuvreGerer,
+            {
+            label: 'Corbeille',
+            to: { name: 'admin-corbeille' },
+            permission: [Permissions.CorbeilleRestaurer, Permissions.SceneGererToutes],
           },
-        ],
-      },
-      // Back-office (cahier des charges 7.2)
-      {
-        label: 'Administration',
-        items: [
-          {
-            label: 'Tableau de bord',
-            to: { name: 'admin-tableau-de-bord' },
-            permission: Permissions.StatistiquesConsulter,
-          },
-          {
-            label: 'Utilisateurs',
-            to: { name: 'admin-utilisateurs' },
-            permission: Permissions.UtilisateurGerer,
-          },
-          {
-            label: 'Rôles et permissions',
-            to: { name: 'admin-roles' },
-            permission: Permissions.RoleGerer,
-            separatorBefore: true,
-          },
-          // Écrans pas encore créés : à remplacer par des liens (to)
-          { label: 'Paiements en retard', disabled: true },
-          { label: 'Corbeille', disabled: true },
-        ],
-      },
+          ],
+        },
 ];
 
 const menus = computed<NavMenu[]>(() =>
-      allMenus
-        .map((menu) => ({
-          ...menu,
-          items: menu.items
-            .filter((item) => !item.permission || hasPermission(item.permission))
-            .map((item, i) => ({ ...item, separatorBefore: i > 0 && item.separatorBefore })),
-        }))
-        .filter((menu) => menu.items.some((item) => !item.disabled)),
+        allMenus
+          .map((menu) => ({
+            ...menu,
+            items: menu.items
+              .filter((item) => !item.permission || hasAnyPermission(...[item.permission].flat()))
+              .map((item, i) => ({ ...item, separatorBefore: i > 0 && item.separatorBefore })),
+          }))
+          .filter((menu) => menu.items.some((item) => !item.disabled)),
 );
 
 const guestLink = computed(() =>
-      route.name === 'login'
-        ? { to: { name: 'register' }, label: 'Créer un compte' }
-        : { to: { name: 'login' }, label: 'Se connecter' },
+        route.name === 'login'
+          ? { to: { name: 'register' }, label: 'Créer un compte' }
+          : { to: { name: 'login' }, label: 'Se connecter' },
 );
 
 async function onLogout() {
-      logout();
-      await router.push({ name: 'login' });
+        logout();
+        await router.push({ name: 'login' });
 }
 </script>
 

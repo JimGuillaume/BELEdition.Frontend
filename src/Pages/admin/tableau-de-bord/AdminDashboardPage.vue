@@ -70,6 +70,7 @@ const indicateurs = computed<Indicateur[]>(() => {
         compte(c.nbUnivers, 'univers', 'univers'),
         compte(c.nbFiches, 'fiche'),
       ].join(', '),
+      to: hasPermission(Permissions.CorbeilleRestaurer) ? { name: 'admin-corbeille' } : undefined,
     },
   ];
 });
