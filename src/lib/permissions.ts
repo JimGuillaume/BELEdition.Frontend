@@ -8,6 +8,7 @@ export const Permissions = {
   OeuvreLireToutes: 'OEUVRE_LIRE_TOUTES',
   RemarqueCreer: 'REMARQUE_CREER',
   SceneGererToutes: 'SCENE_GERER_TOUTES',
+  StatistiquesConsulter: 'STATISTIQUES_CONSULTER',
 } as const;
 
 // 'UTILISATEUR_GERER' | 'ROLE_GERER' | …

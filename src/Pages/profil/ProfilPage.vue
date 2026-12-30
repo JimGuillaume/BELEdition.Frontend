@@ -3,21 +3,23 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { BookOpen, ChevronRight, Plus, Settings } from '@lucide/vue';
 import {
-    Card,
-    CardAction,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+      Card,
+      CardAction,
+      CardContent,
+      CardDescription,
+      CardHeader,
+      CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { User } from '@/schemas/userSchema';
 import type { Oeuvre } from '@/schemas/oeuvreSchema';
+import type { Statistiques } from '@/schemas/statistiquesSchema';
 import { useAuth } from '@/composables/useAuth';
 import { useOeuvres } from '@/composables/useOeuvres';
 import { useEncyclopedie } from '@/composables/useEncyclopedie';
 import { useGetUserById } from '@/api/user/useGetUserById';
+import { useGetMesStatistiques } from '@/api/statistiques/useGetMesStatistiques';
 
 // Page Profil : consultation seule (identité, statistiques, œuvres récentes).
 // La modification du compte se fait dans ParametresPage.
@@ -35,52 +37,57 @@ const RECENT_COUNT = 4;
 const recentOeuvres = computed(() => oeuvres.value.slice(0, RECENT_COUNT));
 
 const initials = computed(() =>
-    user.value ? `${user.value.prenom.charAt(0)}${user.value.nom.charAt(0)}`.toUpperCase() : '',
+      user.value ? `${user.value.prenom.charAt(0)}${user.value.nom.charAt(0)}`.toUpperCase() : '',
 );
 
 const memberSince = computed(() => {
-    if (!user.value) return '';
-    const date = new Date(user.value.dateCreation);
-    return Number.isNaN(date.getTime())
-      ? ''
-      : date.toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+      if (!user.value) return '';
+      const date = new Date(user.value.dateCreation);
+      return Number.isNaN(date.getTime())
+        ? ''
+        : date.toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
 });
 
-// value null : statistique pas encore calculable (mots, chapitres, scènes) ou pas encore chargée
+const statistiques = ref<Statistiques | null>(null);
+
+// value null : statistique pas encore chargée, ou chargement en échec
 interface Stat {
-    label: string;
-    value: number | null;
+      label: string;
+      value: number | null;
 }
 
 const stats = computed<Stat[]>(() => [
-    { label: 'Œuvres', value: oeuvresLoading.value && !oeuvres.value.length ? null : oeuvres.value.length },
-    { label: 'Mots écrits', value: null },
-    { label: 'Chapitres', value: null },
-    { label: 'Scènes', value: null },
-    { label: 'Univers', value: encyclopedieStatus.value === 'ready' ? univers.value.length : null },
-    { label: 'Fiches', value: encyclopedieStatus.value === 'ready' ? fiches.value.length : null },
+      { label: 'Œuvres', value: statistiques.value?.nbOeuvres ?? null },
+      { label: 'Mots écrits', value: statistiques.value?.nbMots ?? null },
+      { label: 'Chapitres', value: statistiques.value?.nbChapitres ?? null },
+      { label: 'Scènes', value: statistiques.value?.nbScenes ?? null },
+      { label: 'Univers', value: encyclopedieStatus.value === 'ready' ? univers.value.length : null },
+      { label: 'Fiches', value: encyclopedieStatus.value === 'ready' ? fiches.value.length : null },
 ]);
 
 function formatDate(o: Oeuvre) {
-    return new Date(o.dateModification ?? o.dateCreation).toLocaleDateString('fr-BE');
+      return new Date(o.dateModification ?? o.dateCreation).toLocaleDateString('fr-BE');
 }
 
 onMounted(async () => {
-    fetchOeuvres();
-    fetchEncyclopedie();
+      fetchOeuvres();
+      fetchEncyclopedie();
+      useGetMesStatistiques()
+        .then((s) => (statistiques.value = s))
+        .catch(() => {}); // Erreur déjà signalée par un toast.
 
-    // Le routeur garantit qu'un utilisateur est connecté (requiresAuth).
-    const id = currentUser.value?.id;
-    if (!id) {
-      status.value = 'error';
-      return;
-    }
-    try {
-      user.value = await useGetUserById(id);
-      status.value = 'ready';
-    } catch {
-      status.value = 'error';
-    }
+      // Le routeur garantit qu'un utilisateur est connecté (requiresAuth).
+      const id = currentUser.value?.id;
+      if (!id) {
+        status.value = 'error';
+        return;
+      }
+      try {
+        user.value = await useGetUserById(id);
+        status.value = 'ready';
+      } catch {
+        status.value = 'error';
+      }
 });
 </script>
 
@@ -128,7 +135,7 @@ onMounted(async () => {
               <template v-if="stat.value !== null">
                 {{ stat.value.toLocaleString('fr-BE') }}
               </template>
-              <span v-else class="text-muted-foreground/50" title="Pas encore disponible">—</span>
+              <span v-else class="text-muted-foreground/50" title="Indisponible">—</span>
             </dd>
           </CardContent>
         </Card>
