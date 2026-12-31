@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { ArrowLeft } from '@lucide/vue';
 import { toast } from 'vue-sonner';
-import { Button } from '@/components/ui/button';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { oeuvreToForm, type Oeuvre, type OeuvreFormData } from '@/schemas/oeuvreSchema';
 import { useGetOeuvreById } from '@/api/oeuvre/useGetOeuvreById';
 import { useUpdateOeuvre } from '@/api/oeuvre/useUpdateOeuvre';
@@ -40,12 +46,27 @@ async function save(data: OeuvreFormData) {
 
 <template>
   <main class="mx-auto w-full max-w-3xl p-3 sm:p-4 md:p-6">
-    <Button variant="ghost" size="sm" as-child class="mb-4">
-      <RouterLink :to="detailRoute">
-        <ArrowLeft data-icon="inline-start" />
-        Retour à l'œuvre
-      </RouterLink>
-    </Button>
+    <Breadcrumb class="mb-4">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink as-child>
+            <RouterLink :to="{ name: 'oeuvres' }">Œuvres</RouterLink>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink as-child>
+            <RouterLink :to="detailRoute" class="max-w-48 truncate sm:max-w-xs">
+              {{ oeuvre?.titre ?? 'Œuvre' }}
+            </RouterLink>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Paramètres</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
 
     <p v-if="status === 'loading'" class="text-muted-foreground">Chargement…</p>
 

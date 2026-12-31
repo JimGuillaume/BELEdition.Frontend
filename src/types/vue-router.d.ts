@@ -7,9 +7,9 @@ declare module 'vue-router' {
     title?: string
     requiresAuth?: boolean
     guestOnly?: boolean
-    // Route réservée aux utilisateurs ayant cette permission (sinon retour à l'accueil).
-    permission?: Permission
+    // Route réservée aux utilisateurs ayant cette permission, ou l'une d'elles (sinon retour à l'accueil).
+    permission?: Permission | Permission[]
   }
 }
 
-export {}
+export { }

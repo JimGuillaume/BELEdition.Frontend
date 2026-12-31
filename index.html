@@ -7,7 +7,17 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bel Edition</title>
-</head>
+    <script>
+      // Applique le thème avant le rendu pour éviter un flash clair (même clé que useDark).
+      (function () {
+        var mode = localStorage.getItem('vueuse-color-scheme') || 'auto';
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (mode === 'dark' || (mode === 'auto' && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>

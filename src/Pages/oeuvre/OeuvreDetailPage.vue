@@ -7,6 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Oeuvre } from '@/schemas/oeuvreSchema';
 import { useGetOeuvreById } from '@/api/oeuvre/useGetOeuvreById';
 import { useOeuvres } from '@/composables/useOeuvres';
+import { formatMots } from '@/lib/mots';
+import ChapitreListe from '@/Pages/chapitre/ChapitreListe.vue';
 import OeuvreCouverture from '@/Pages/oeuvre/OeuvreDetail/OeuvreCouverture.vue';
 import OeuvreDeleteDialog from '@/Pages/oeuvre/OeuvreOverview/OeuvreDeleteDialog.vue';
 
@@ -21,22 +23,22 @@ const deleteDialogOpen = ref(false);
 
 // watch plutôt qu'onMounted : la page est réutilisée quand on passe d'une œuvre à l'autre.
 watch(
-  () => props.id,
-  async (id) => {
-    status.value = 'loading';
-    try {
-      oeuvre.value = await useGetOeuvreById(id);
-      status.value = 'ready';
-    } catch {
-      status.value = 'error';
-    }
-  },
-  { immediate: true },
+    () => props.id,
+    async (id) => {
+      status.value = 'loading';
+      try {
+        oeuvre.value = await useGetOeuvreById(id);
+        status.value = 'ready';
+      } catch {
+        status.value = 'error';
+      }
+    },
+    { immediate: true },
 );
 
 async function onDeleted(id: string) {
-  removeOeuvre(id);
-  await router.push({ name: 'oeuvres' });
+    removeOeuvre(id);
+    await router.push({ name: 'oeuvres' });
 }
 </script>
 
@@ -58,17 +60,18 @@ async function onDeleted(id: string) {
     </p>
 
     <template v-else-if="oeuvre">
-      <h1 class="mb-4 text-xl font-semibold sm:mb-6 sm:text-2xl">{{ oeuvre.titre }}</h1>
+      <div class="mb-4 sm:mb-6">
+        <h1 class="text-xl font-semibold sm:text-2xl">{{ oeuvre.titre }}</h1>
+        <p class="text-muted-foreground text-sm tabular-nums">{{ formatMots(oeuvre.nbMots) }}</p>
+      </div>
 
       <div class="grid gap-6 md:grid-cols-[minmax(0,18rem)_1fr]">
-        <OeuvreCouverture
-          :oeuvre="oeuvre"
-          class="w-full max-w-72"
-          @delete="deleteDialogOpen = true"
-        />
+        <OeuvreCouverture :oeuvre="oeuvre"
+                          class="w-full max-w-72"
+                          @delete="deleteDialogOpen = true" />
         <div>Composant Infos/Tag</div>
       </div>
-      <div class="mt-6">Composant Chapitres</div>
+      <ChapitreListe :key="oeuvre.id" :oeuvre-id="oeuvre.id" class="mt-6" />
 
       <OeuvreDeleteDialog v-model:open="deleteDialogOpen" :oeuvre="oeuvre" @deleted="onDeleted" />
     </template>
