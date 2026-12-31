@@ -3,11 +3,13 @@ import type {
   ChangePasswordRequest,
   CurrentUser,
   LoginRequest,
+  RegisterEidRequest,
   RegisterRequest,
 } from '@/schemas/authSchema';
 import { tokenStore } from '@/lib/tokenStore';
 import { useLogin } from '@/api/auth/useLogin';
 import { useRegister } from '@/api/auth/useRegister';
+import { useRegisterEid } from '@/api/auth/useRegisterEid';
 import { useEchangeCode } from '@/api/auth/useEchangeCode';
 import { useGetMe } from '@/api/auth/useGetMe';
 import { useChangePassword } from '@/api/auth/useChangePassword';
@@ -69,6 +71,13 @@ export function useAuth() {
     return ps.some(hasPermission);
   }
 
+  // Contrairement à register(), le backend renvoie directement un token.
+  async function registerWithEid(request: RegisterEidRequest) {
+    const token = await useRegisterEid(request);
+    tokenStore.set(token);
+    await loadMe();
+  }
+
   async function loginWithCode(code: string) {
     const token = await useEchangeCode(code);
     tokenStore.set(token);
@@ -86,5 +95,6 @@ export function useAuth() {
     hasPermission,
     hasAnyPermission,
     loginWithCode,
+    registerWithEid,
   };
 }

@@ -26,6 +26,14 @@ export const RegisteredUserSchema = z.object({
 
 export type RegisteredUser = z.infer<typeof RegisteredUserSchema>;
 
+// POST /api/auth/eid/identite : nom et prénom lus sur la carte
+export const IdentiteEidSchema = z.object({
+  nom: z.string(),
+  prenom: z.string(),
+});
+
+export type IdentiteEid = z.infer<typeof IdentiteEidSchema>;
+
 // --- Formulaires ---
 
 const email = z
@@ -69,6 +77,12 @@ export const RegisterFormSchema = z
 export type RegisterFormValues = z.input<typeof RegisterFormSchema>;
 // Corps de POST /api/auth/register
 export type RegisterRequest = Omit<z.output<typeof RegisterFormSchema>, 'confirmation'>;
+
+// Inscription e-ID : le nom et le prénom viennent de la carte, côté serveur.
+export const RegisterEidFormSchema = z.object({ email });
+
+// Corps de POST /api/auth/eid/register
+export type RegisterEidRequest = z.output<typeof RegisterEidFormSchema> & { code: string };
 
 // Changement de mot de passe (POST /api/auth/change-password)
 export const ChangePasswordFormSchema = z

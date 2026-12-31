@@ -40,6 +40,13 @@ const router = createRouter({
           component: () => import('@/Pages/auth/EidCallbackPage.vue'),
           meta: { title: 'Connexion e-ID' },
         },
+        {
+          // Carte valide sans compte : le backend redirige ici avec un code (?code=…).
+          path: 'inscription/eid',
+          name: 'inscription-eid',
+          component: () => import('@/Pages/auth/EidRegisterPage.vue'),
+          meta: { title: 'Inscription e-ID', guestOnly: true },
+        },
       ],
     },
     {
